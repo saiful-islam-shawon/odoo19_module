@@ -84,13 +84,35 @@ class StockPicking(models.Model):
 
     # ``move_ids_without_package`` was removed from stock.picking in Odoo 19.
     # The picking's stock moves are exposed directly through ``move_ids``.
-    @api.depends('move_ids.quantity', 'move_ids.product_id', 'vat_tax_document_id.amount_tax')
+    @api.depends(
+        'move_ids.quantity',
+        'move_ids.product_id.standard_price',
+        'move_ids.product_id.product_tmpl_id.hs_code_id.vat',
+        'vat_tax_document_id.amount_tax',
+    )
     def _compute_vat_transfer_amounts(self):
         for picking in self:
             picking.vat_transfer_value = sum(
                 move.quantity * move.product_id.standard_price for move in picking.move_ids
             )
-            picking.vat_transfer_tax_amount = picking.vat_tax_document_id.amount_tax if picking.vat_tax_document_id else 0.0
+            # A Mushak 6.5 transfer must use the VAT rate recorded against
+            # each product's HS code.  ``zencore.hs.code.vat`` is stored as a
+            # decimal rate (for example, 0.15 for 15%), as it is elsewhere in
+            # the VAT calculations.  Calculate every stock-move separately so
+            # a transfer containing products with different HS VAT rates
+            # remains correct.
+            if picking.vat_challan_type == 'transfer':
+                picking.vat_transfer_tax_amount = sum(
+                    move.quantity
+                    * move.product_id.standard_price
+                    * (move.product_id.product_tmpl_id.hs_code_id.vat or 0.0)
+                    for move in picking.move_ids
+                )
+            else:
+                picking.vat_transfer_tax_amount = (
+                    picking.vat_tax_document_id.amount_tax
+                    if picking.vat_tax_document_id else 0.0
+                )
 
     def _check_vat_transfer_compliance(self):
         for picking in self.filtered(lambda record: record.vat_challan_type == 'transfer'):

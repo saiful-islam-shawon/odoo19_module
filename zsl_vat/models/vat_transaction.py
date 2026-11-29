@@ -8,6 +8,12 @@ from .mushak_report import mushak_report_action
 class ResCompany(models.Model):
     _inherit = 'res.company'
 
+    # Some databases migrated from older Odoo versions retain ``tz`` in the
+    # base Company form view.  In Odoo 19 the timezone lives on the linked
+    # partner, so expose it here as an editable related field for backward
+    # compatibility while those views are being upgraded.
+    tz = fields.Selection(related='partner_id.tz', readonly=False, string='Timezone')
+
     vat_legal_name = fields.Char(string='VAT Legal Name')
     vat_trade_name = fields.Char(string='VAT Trade Name')
     vat_bin = fields.Char(string='Company VAT BIN')
@@ -405,7 +411,7 @@ class VatReturn(models.Model):
             record.nbr_export_filename = 'Mushak_9_1_%s.csv' % (record.period_id.date_start or 'draft')
 
     @api.model
-    def get_dashboard_data(self):
+    def get_dashboard_data(self, trend_grouping='month'):
         """Operational VAT cockpit, derived only from posted Odoo records."""
         today = fields.Date.context_today(self)
         period = self.env['vat.period'].search([('company_id', '=', self.env.company.id), ('date_start', '<=', today), ('date_end', '>=', today)], limit=1)
@@ -423,17 +429,49 @@ class VatReturn(models.Model):
         last_sale = Move.search(company_domain + [('state', '=', 'posted'), ('move_type', '=', 'out_invoice')], order='invoice_date desc, id desc', limit=1)
         last_purchase = Move.search(company_domain + [('state', '=', 'posted'), ('move_type', '=', 'in_invoice')], order='invoice_date desc, id desc', limit=1)
         last_payment = Treasury.search(company_domain + [('state', '=', 'confirmed')], order='payment_date desc, id desc', limit=1)
+        last_submitted_return = self.search(
+            company_domain + [('state', '=', 'submitted')],
+            order='nbr_submission_date desc, id desc',
+            limit=1,
+        )
         pending_vds = self.env['vat.vds.certificate'].search_count(company_domain + [('state', 'in', ('draft', 'confirmed'))])
         due_days = (period.due_date - today).days if period and period.due_date else None
+        trend_grouping = trend_grouping if trend_grouping in ('day', 'week', 'month', 'year') else 'month'
+        trend_buckets = []
+        if trend_grouping == 'day':
+            first_day = today - relativedelta(days=6)
+            trend_buckets = [
+                (first_day + relativedelta(days=index), first_day + relativedelta(days=index),
+                 (first_day + relativedelta(days=index)).strftime('%d %b'))
+                for index in range(7)
+            ]
+        elif trend_grouping == 'week':
+            first_week = today - relativedelta(weeks=5)
+            trend_buckets = [
+                (first_week + relativedelta(weeks=index), first_week + relativedelta(weeks=index, days=6),
+                 (first_week + relativedelta(weeks=index)).strftime('%d %b'))
+                for index in range(6)
+            ]
+        elif trend_grouping == 'year':
+            first_year = today.replace(month=1, day=1) - relativedelta(years=5)
+            trend_buckets = [
+                (first_year + relativedelta(years=index), first_year + relativedelta(years=index + 1, days=-1),
+                 (first_year + relativedelta(years=index)).strftime('%Y'))
+                for index in range(6)
+            ]
+        else:
+            first_month = today.replace(day=1) - relativedelta(months=5)
+            trend_buckets = [
+                (first_month + relativedelta(months=index), first_month + relativedelta(months=index + 1, days=-1),
+                 (first_month + relativedelta(months=index)).strftime('%b'))
+                for index in range(6)
+            ]
         trend = []
-        first_month = today.replace(day=1) - relativedelta(months=5)
-        for index in range(6):
-            month_start = first_month + relativedelta(months=index)
-            month_end = month_start + relativedelta(months=1, days=-1)
-            month_moves = Move.search(company_domain + [('state', '=', 'posted'), ('invoice_date', '>=', month_start), ('invoice_date', '<=', month_end), ('move_type', 'in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund'))])
+        for bucket_start, bucket_end, label in trend_buckets:
+            month_moves = Move.search(company_domain + [('state', '=', 'posted'), ('invoice_date', '>=', bucket_start), ('invoice_date', '<=', bucket_end), ('move_type', 'in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund'))])
             month_vat = sum(month_moves.mapped('vat_output_amount')) - sum(month_moves.mapped('vat_input_amount'))
-            month_paid = sum(Treasury.search(company_domain + [('state', '=', 'confirmed'), ('payment_date', '>=', month_start), ('payment_date', '<=', month_end)]).mapped('amount'))
-            trend.append({'label': month_start.strftime('%b'), 'vat': month_vat, 'payment': month_paid})
+            month_paid = sum(Treasury.search(company_domain + [('state', '=', 'confirmed'), ('payment_date', '>=', bucket_start), ('payment_date', '<=', bucket_end)]).mapped('amount'))
+            trend.append({'label': label, 'vat': month_vat, 'payment': month_paid})
         maximum = max([abs(point['vat']) for point in trend] + [point['payment'] for point in trend] + [1])
         for point in trend:
             point['vat_height'] = round(abs(point['vat']) * 100 / maximum)
@@ -451,10 +489,13 @@ class VatReturn(models.Model):
             'last_purchase': last_purchase.name or '—',
             'last_purchase_date': str(last_purchase.invoice_date) if last_purchase else False,
             'last_paid_date': str(last_payment.payment_date) if last_payment else False,
+            'last_return_submitted': str(last_submitted_return.nbr_submission_date) if last_submitted_return and last_submitted_return.nbr_submission_date else False,
+            'last_return_number': last_submitted_return.name if last_submitted_return else False,
             'total_sale': sum(sales.mapped('amount_total')),
             'total_purchase': sum(purchases.mapped('amount_total')),
             'sales_count': len(sales),
             'purchase_count': len(purchases),
+            'trend_grouping': trend_grouping,
             'trend': trend,
         }
 

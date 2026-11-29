@@ -71,8 +71,13 @@
   <menuitem id="menu_vat_journals" name="Journals" parent="menu_vat_accounts"
             action="account.action_account_journal_form" sequence="5"
             groups="account.group_account_manager"/>
-  <menuitem id="menu_vat_ledger_books" name="Ledger Books" parent="menu_vat_accounts" action="action_vat_ledger_books" sequence="10"/>
-  <menuitem id="menu_vat_transactions" name="Transactions" parent="menu_vat_accounts" action="action_vat_transactions" sequence="20"/>
+  <!-- Direct entry for purchase invoices: needed for entering high-value
+       vendor bills before printing Mushak 6.10. -->
+  <menuitem id="menu_vat_accounts_vendor_bills" name="Vendor Bills"
+            parent="menu_vat_accounts" action="account.action_move_in_invoice_type"
+            sequence="10"/>
+  <menuitem id="menu_vat_ledger_books" name="Ledger Books" parent="menu_vat_accounts" action="action_vat_ledger_books" sequence="20"/>
+  <menuitem id="menu_vat_transactions" name="Transactions" parent="menu_vat_accounts" action="action_vat_transactions" sequence="30"/>
   <menuitem id="menu_vat_returns" name="Mushak 9.1 VAT Returns" parent="menu_vat_accounts" action="action_vat_return" sequence="30"/>
   <menuitem id="menu_vat_treasury" name="Treasury Challans &amp; Payments" parent="menu_vat_accounts" action="action_vat_treasury_payment" sequence="40"/>
   <menuitem id="menu_vat_account_mapping" name="VAT Accounting Mapping" parent="menu_vat_accounts" action="action_vat_account_mapping" sequence="50" groups="zsl_vat.group_vat_manager"/>

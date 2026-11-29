@@ -296,15 +296,29 @@ class VatStockRegister(models.Model):
                 'identifier': identifier,
             }
 
-        def tax_amounts(move, unit_price):
-            """Return SD and VAT from the sale-line tax configuration."""
+        def tax_amounts(move, taxable_value):
+            """Return SD and VAT for a supplied product.
+
+            The statutory amounts must follow the product's HS-code rates.
+            Sales taxes are kept as a backward-compatible fallback only for
+            older products that have not yet been assigned an HS code.
+            """
             sd = vat = 0.0
+            hs_code = move.product_id.product_tmpl_id.hs_code_id
+            if hs_code:
+                return (
+                    taxable_value * (hs_code.sd or 0.0),
+                    taxable_value * (hs_code.vat or 0.0),
+                )
+
             sale_line = move.sale_line_id
             taxes = sale_line.tax_ids if sale_line else self.env['account.tax']
             if not taxes:
                 return sd, vat
             values = taxes.compute_all(
-                unit_price, self.company_id.currency_id, move.quantity,
+                taxable_value / move.quantity if move.quantity else 0.0,
+                self.company_id.currency_id,
+                move.quantity,
                 product=move.product_id, partner=move.picking_id.partner_id,
             )
             for tax_value in values['taxes']:
@@ -317,6 +331,42 @@ class VatStockRegister(models.Model):
                     vat += tax_value['amount']
             return sd, vat
 
+        def vendor_challan_values(move):
+            """Return (challan_no, challan_date) from linked non-cancelled vendor bill."""
+            po_line = move.purchase_line_id
+            if not po_line:
+                return '', False
+            bills = po_line.invoice_lines.mapped('move_id').filtered(
+                lambda m: m.move_type in ('in_invoice', 'in_refund') and m.state != 'cancel'
+            )
+            if not bills:
+                bills = po_line.order_id.invoice_ids.filtered(
+                    lambda m: m.move_type in ('in_invoice', 'in_refund') and m.state != 'cancel'
+                )
+            if not bills:
+                return '', False
+            bill = bills.sorted(
+                key=lambda m: (bool(m.vat_supplier_document_number or m.vat_supplier_document_date), m.id),
+                reverse=True,
+            )[:1]
+            return (
+                (bill.vat_supplier_document_number or '').strip(),
+                bill.vat_supplier_document_date or False,
+            )
+
+        product_ids = self.line_ids.mapped('product_id').ids
+        openings_by_product = {}
+        if product_ids:
+            openings = self.env['vat.stock.opening'].search([
+                ('company_id', '=', self.company_id.id),
+                ('unit_id', '=', self.unit_id.id),
+                ('product_id', 'in', product_ids),
+                ('effective_date', '<=', self.period_id.date_start),
+                ('state', '=', 'locked'),
+            ], order='product_id, effective_date desc, id desc')
+            for opening in openings:
+                openings_by_product.setdefault(opening.product_id.id, opening)
+
         moves = Move.search([
             ('state', '=', 'done'),
             ('picking_id.vat_unit_id', '=', self.unit_id.id),
@@ -327,14 +377,16 @@ class VatStockRegister(models.Model):
         serial = 1
         for line in self.line_ids.sorted(lambda item: (item.product_id.display_name, item.id)):
             product_moves = moves.filtered(lambda move: move.product_id == line.product_id)
+            opening = openings_by_product.get(line.product_id.id)
+            opening_effective_date = opening.effective_date if opening else False
             running_qty = line.opening_qty
             running_value = line.opening_value
-            first_row = True
 
             # A product with opening stock but no movement must still print.
             if not product_moves:
                 rows.append({
                     'serial': serial, 'date': self.period_id.date_start,
+                    'opening_effective_date': opening_effective_date,
                     'opening_qty': line.opening_qty, 'opening_value': line.opening_value,
                     'total_qty': line.opening_qty, 'total_value': line.opening_value,
                     'description': line.product_id.display_name,
@@ -359,8 +411,10 @@ class VatStockRegister(models.Model):
                 sale_price = move.sale_line_id.price_unit if move.sale_line_id else line.product_id.lst_price
                 purchase_value = move.quantity * purchase_price if (incoming or transfer_in) else 0.0
                 sale_value = move.quantity * sale_price if outgoing else 0.0
-                sd, vat = tax_amounts(move, sale_price) if outgoing else (0.0, 0.0)
+                sd, vat = tax_amounts(move, sale_value) if outgoing else (0.0, 0.0)
 
+                opening_qty = running_qty
+                opening_value = running_value
                 if incoming or transfer_in:
                     running_qty += move.quantity
                     running_value += purchase_value
@@ -371,8 +425,9 @@ class VatStockRegister(models.Model):
                 row = {
                     'serial': serial,
                     'date': move.date.date(),
-                    'opening_qty': line.opening_qty if first_row else None,
-                    'opening_value': line.opening_value if first_row else None,
+                    'opening_effective_date': opening_effective_date,
+                    'opening_qty': opening_qty,
+                    'opening_value': opening_value,
                     'purchase_qty': move.quantity if (incoming or transfer_in) else None,
                     'purchase_value': purchase_value if (incoming or transfer_in) else None,
                     'total_qty': running_qty,
@@ -386,10 +441,11 @@ class VatStockRegister(models.Model):
                     'closing_value': running_value,
                 }
                 if incoming or transfer_in:
+                    purchase_reference, purchase_date = vendor_challan_values(move)
                     row.update({
                         'seller': partner_values(picking.partner_id),
-                        'purchase_reference': picking.origin or picking.name,
-                        'purchase_date': move.date.date(),
+                        'purchase_reference': purchase_reference,
+                        'purchase_date': purchase_date,
                     })
                 if outgoing:
                     row.update({
@@ -399,7 +455,6 @@ class VatStockRegister(models.Model):
                     })
                 rows.append(row)
                 serial += 1
-                first_row = False
         return rows
 
 

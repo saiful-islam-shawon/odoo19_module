@@ -80,7 +80,11 @@ class VatBookWizard(models.TransientModel):
         )
         domain.append(('move_type', 'in', move_types))
         moves = self.env['account.move'].search(domain, order='invoice_date, name')
-        if self.warehouse_id:
+        # Mushak 6.10 is a company-level high-value transaction report.
+        # A manually entered vendor bill normally has no purchase order (and
+        # therefore no warehouse) to link it to.  Applying the optional
+        # warehouse filter here silently omits such qualifying bills.
+        if self.warehouse_id and self.book_type != 'high_value':
             moves = moves.filtered(lambda move: self._lines(move))
         return moves.filtered('vat_is_high_value') if self.book_type == 'high_value' else moves
 

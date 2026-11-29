@@ -6,6 +6,16 @@ from .mushak_report import mushak_report_action
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
+    # Compatibility with an Account form stored in databases created from a
+    # newer 19.0 revision.  That form exposes a “Delete duplicate” button,
+    # while this source revision only provides ``duplicated_ref_ids``.
+    is_draft_duplicated_ref_ids = fields.Boolean(
+        compute='_compute_is_draft_duplicated_ref_ids',
+    )
+    is_exact_move_duplicate = fields.Boolean(
+        compute='_compute_is_exact_move_duplicate',
+    )
+
     vat_unit_id = fields.Many2one('vat.unit', string='VAT Unit', domain="[('company_id', '=', company_id)]", tracking=True)
     vat_mushak_number = fields.Char(string='Mushak No.', readonly=True, copy=False, index=True, tracking=True)
     vat_document_type = fields.Selection([('63', 'Mushak 6.3 Tax Invoice'), ('67', 'Mushak 6.7 Credit Note'), ('68', 'Mushak 6.8 Debit Note'), ('other', 'Other')], compute='_compute_vat_document_type', store=True)
@@ -110,6 +120,46 @@ class AccountMove(models.Model):
         for move in self:
             move.vat_vds_amount = move.vat_taxable_amount * move.vat_vds_rate / 100
 
+    @api.depends('duplicated_ref_ids')
+    def _compute_is_draft_duplicated_ref_ids(self):
+        for move in self:
+            move.is_draft_duplicated_ref_ids = any(
+                duplicate.state == 'draft' for duplicate in move.duplicated_ref_ids
+            )
+
+    @api.depends('duplicated_ref_ids')
+    def _compute_is_exact_move_duplicate(self):
+        # The older Account duplicate matcher does not expose the newer
+        # “exact duplicate” classification.  Keep the generic duplicate
+        # warning visible rather than incorrectly classifying a document.
+        for move in self:
+            move.is_exact_move_duplicate = False
+
+    def action_delete_duplicates(self):
+        """Delete only the draft documents flagged as duplicates.
+
+        Posted invoices are never removed by this convenience action; normal
+        ``unlink`` access and accounting safeguards still apply.
+        """
+        duplicates = self.mapped('duplicated_ref_ids').filtered(
+            lambda move: move.state == 'draft'
+        )
+        if duplicates:
+            duplicates.unlink()
+        return True
+
+    def action_open_journal_items(self):
+        """Open journal items for databases carrying the newer Account form."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Journal Items'),
+            'res_model': 'account.move.line',
+            'view_mode': 'list,form',
+            'domain': [('move_id', '=', self.id)],
+            'context': {'default_move_id': self.id},
+        }
+
     @api.onchange('partner_id')
     def _onchange_vat_partner(self):
         if self.partner_id:
@@ -207,30 +257,29 @@ class AccountMove(models.Model):
 
     @staticmethod
     def _format_hs_vat_rate(rate):
-        """Format decimal HS VAT ratio (e.g. 0.03 -> '3%'), or '-' if zero."""
+        """Format a decimal HS VAT rate (for example, 0.03 as ``3%``)."""
         if not rate or rate <= 0:
             return '-'
         formatted = ('%.4f' % (rate * 100.0)).rstrip('0').rstrip('.')
         return f'{formatted}%'
 
     def _mushak_63_report_data(self):
-        """Return precomputed product rows and summary totals for Mushak 6.3."""
+        """Build Mushak 6.3 rows using the HS-code VAT rate for each item."""
         self.ensure_one()
         currency = self.currency_id or self.company_id.currency_id
-        round_amt = currency.round if currency else (lambda amount: round(amount, 2))
+        round_amount = currency.round if currency else (lambda amount: round(amount, 2))
         rows = []
-        total_subtotal = 0.0
-        total_sd = 0.0
-        total_vat = 0.0
-        total_inclusive = 0.0
-        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        total_subtotal = total_sd = total_vat = total_inclusive = 0.0
+        product_lines = self.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product'
+        )
         for index, line in enumerate(product_lines, start=1):
             base_amount = line.price_subtotal or 0.0
             sd_amount = line._vat_tax_components()[1] or 0.0
             hs_code = line.product_id.product_tmpl_id.hs_code_id
-            vat_rate = hs_code.vat if (hs_code and hs_code.vat and hs_code.vat > 0) else 0.0
-            vat_amount = round_amt((base_amount + sd_amount) * vat_rate) if vat_rate else 0.0
-            total_inclusive_line = round_amt(base_amount + sd_amount + vat_amount)
+            vat_rate = hs_code.vat if hs_code and hs_code.vat > 0 else 0.0
+            vat_amount = round_amount((base_amount + sd_amount) * vat_rate) if vat_rate else 0.0
+            total_inclusive_line = round_amount(base_amount + sd_amount + vat_amount)
             rows.append({
                 'sl': index,
                 'description': line.product_id.display_name or line.name or '',
@@ -250,10 +299,10 @@ class AccountMove(models.Model):
         return {
             'rows': rows,
             'totals': {
-                'price_subtotal': round_amt(total_subtotal),
-                'sd_amount': round_amt(total_sd),
-                'vat_amount': round_amt(total_vat),
-                'total_inclusive': round_amt(total_inclusive),
+                'price_subtotal': round_amount(total_subtotal),
+                'sd_amount': round_amount(total_sd),
+                'vat_amount': round_amount(total_vat),
+                'total_inclusive': round_amount(total_inclusive),
             },
         }
 

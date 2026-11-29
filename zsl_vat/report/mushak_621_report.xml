@@ -38,143 +38,189 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
-                    <div class="page mushak-621-page">
-                        <style type="text/css">
-                            @page {
-                                size: A4 landscape;
-                                margin: 24mm 22mm 20mm 22mm;
-                            }
-                            body {
-                                margin: 0;
-                                padding: 0;
-                            }
-                            .mushak-621-page {
-                                font-family: 'Nikosh', 'Noto Sans Bengali', Arial, sans-serif !important;
-                                color: #000;
-                                width: 100%;
-                                line-height: 1.15;
-                            }
-                            .mushak-621-top-gov {
-                                text-align: center;
-                                margin-bottom: 6px;
-                            }
-                            .mushak-621-top-gov-1 {
-                                font-size: 11pt;
-                                font-weight: normal;
-                                line-height: 1.25;
-                            }
-                            .mushak-621-top-gov-2 {
-                                font-size: 11pt;
-                                font-weight: normal;
-                                line-height: 1.25;
-                            }
-                            .mushak-621-header-box {
-                                width: 100%;
-                                border: 1px solid #000;
-                                border-bottom: none;
-                                padding: 4px 8px 6px 8px;
-                                box-sizing: border-box;
-                                position: relative;
-                            }
-                            .mushak-621-badge-container {
-                                width: 100%;
-                                text-align: right;
-                                margin-bottom: 1px;
-                            }
-                            .mushak-621-badge {
-                                display: inline-block;
-                                font-weight: bold;
-                                font-size: 10pt;
-                            }
-                            .mushak-621-title-block {
-                                text-align: center;
-                                margin-top: 1px;
-                            }
-                            .mushak-621-title-1 {
-                                font-size: 10pt;
-                                font-weight: bold;
-                                line-height: 1.25;
-                            }
-                            .mushak-621-title-2 {
-                                font-size: 10.5pt;
-                                font-weight: bold;
-                                line-height: 1.25;
-                                margin-top: 1px;
-                            }
-                            .mushak-621-title-3 {
-                                font-size: 9.5pt;
-                                font-weight: bold;
-                                line-height: 1.25;
-                                margin-top: 1px;
-                            }
-                            .mushak-621-title-4 {
-                                font-size: 9.5pt;
-                                font-weight: bold;
-                                line-height: 1.25;
-                                margin-top: 1px;
-                            }
-                            .mushak-621-table {
-                                width: 100%;
-                                border-collapse: collapse;
-                                border: 1px solid #000;
-                                table-layout: fixed;
-                            }
-                            .mushak-621-table th, .mushak-621-table td {
-                                border: 1px solid #000;
-                                padding: 2px 1.5px;
-                                text-align: center;
-                                vertical-align: top;
-                                word-wrap: break-word;
-                                font-size: 7pt;
-                                line-height: 1.15;
-                            }
-                            .mushak-621-table th {
-                                font-weight: normal;
-                                background-color: #fff;
-                            }
-                            .mushak-621-num-row th {
-                                font-size: 6.8pt !important;
-                                font-weight: normal !important;
-                                vertical-align: middle !important;
-                                padding: 2px 0 !important;
-                                background-color: #fff !important;
-                            }
-                            .mushak-621-data-row td {
-                                height: 24px;
-                            }
-                            .mushak-621-notes {
-                                margin-top: 10px;
-                                font-size: 8.5pt;
-                                line-height: 1.35;
-                                text-align: left;
-                            }
-                            .mushak-621-notes-title {
-                                margin-bottom: 3px;
-                            }
-                            .mushak-621-notes-item {
-                                padding-left: 16px;
-                                text-indent: -16px;
-                            }
-                        </style>
+                    <style type="text/css">
+                        @page {
+                            size: A4 landscape;
+                            margin: 24mm 22mm 20mm 22mm;
+                        }
+                        body {
+                            margin: 0;
+                            padding: 0;
+                        }
+                        .mushak-621-page {
+                            font-family: 'Nikosh', 'Noto Sans Bengali', Arial, sans-serif !important;
+                            color: #000;
+                            width: 100%;
+                            line-height: 1.15;
+                        }
+                        .mushak-621-page-break {
+                            page-break-before: always;
+                            break-before: page;
+                        }
+                        .mushak-621-top-gov {
+                            text-align: center;
+                            margin-bottom: 6px;
+                        }
+                        .mushak-621-top-gov-1 {
+                            font-size: 11pt;
+                            font-weight: normal;
+                            line-height: 1.25;
+                        }
+                        .mushak-621-top-gov-2 {
+                            font-size: 11pt;
+                            font-weight: normal;
+                            line-height: 1.25;
+                        }
+                        .mushak-621-header-box {
+                            width: 100%;
+                            border: 1px solid #000;
+                            border-bottom: none;
+                            padding: 4px 8px 6px 8px;
+                            box-sizing: border-box;
+                            position: relative;
+                        }
+                        .mushak-621-product-box {
+                            position: absolute;
+                            top: 6px;
+                            left: 8px;
+                            border: 1px solid #000;
+                            padding: 3px 8px;
+                            font-weight: bold;
+                            font-size: 9.5pt;
+                            text-align: center;
+                            min-width: 60px;
+                            max-width: 20%;
+                            word-wrap: break-word;
+                        }
+                        .mushak-621-badge-container {
+                            width: 100%;
+                            text-align: right;
+                            margin-bottom: 1px;
+                        }
+                        .mushak-621-badge {
+                            display: inline-block;
+                            font-weight: bold;
+                            font-size: 10pt;
+                        }
+                        .mushak-621-title-block {
+                            text-align: center;
+                            margin-top: 1px;
+                        }
+                        .mushak-621-title-1 {
+                            font-size: 10pt;
+                            font-weight: bold;
+                            line-height: 1.25;
+                        }
+                        .mushak-621-title-2 {
+                            font-size: 10.5pt;
+                            font-weight: bold;
+                            line-height: 1.25;
+                            margin-top: 1px;
+                        }
+                        .mushak-621-title-3 {
+                            font-size: 9.5pt;
+                            font-weight: bold;
+                            line-height: 1.25;
+                            margin-top: 1px;
+                        }
+                        .mushak-621-title-4 {
+                            font-size: 9.5pt;
+                            font-weight: bold;
+                            line-height: 1.25;
+                            margin-top: 1px;
+                        }
+                        .mushak-621-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            border: 1px solid #000;
+                            table-layout: fixed;
+                        }
+                        .mushak-621-table thead {
+                            display: table-row-group;
+                        }
+                        .mushak-621-table tr {
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .mushak-621-table th, .mushak-621-table td {
+                            border: 1px solid #000;
+                            padding: 2px 1.5px;
+                            text-align: center;
+                            vertical-align: top;
+                            word-wrap: break-word;
+                            font-size: 7pt;
+                            line-height: 1.15;
+                        }
+                        .mushak-621-table th {
+                            font-weight: normal;
+                            background-color: #fff;
+                        }
+                        .mushak-621-num-row th {
+                            font-size: 6.8pt !important;
+                            font-weight: normal !important;
+                            vertical-align: middle !important;
+                            padding: 2px 0 !important;
+                            background-color: #fff !important;
+                        }
+                        .mushak-621-data-row td {
+                            height: 24px;
+                        }
+                        .mushak-621-empty-cell {
+                            vertical-align: middle !important;
+                            text-align: center !important;
+                        }
+                        .mushak-621-notes {
+                            margin-top: 10px;
+                            font-size: 8.5pt;
+                            line-height: 1.35;
+                            text-align: left;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .mushak-621-notes-title {
+                            margin-bottom: 3px;
+                        }
+                        .mushak-621-notes-item {
+                            padding-left: 16px;
+                            text-indent: -16px;
+                        }
+                    </style>
 
-                        <!-- Top Government Title -->
-                        <div class="mushak-621-top-gov">
-                            <div class="mushak-621-top-gov-1">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
-                            <div class="mushak-621-top-gov-2">জাতীয় রাজস্ব বোর্ড</div>
-                        </div>
+                    <t t-set="raw_rows" t-value="o._mushak_621_rows()"/>
+                    <t t-set="unique_prods" t-value="[]"/>
+                    <t t-foreach="raw_rows" t-as="r">
+                        <t t-set="p_key" t-value="str(r.get('description') or '').strip()"/>
+                        <t t-if="p_key not in unique_prods">
+                            <t t-set="unique_prods" t-value="unique_prods + [p_key]"/>
+                        </t>
+                    </t>
+                    <t t-if="not unique_prods">
+                        <t t-set="unique_prods" t-value="['__empty__']"/>
+                    </t>
 
-                        <!-- Statutory Header Box -->
-                        <div class="mushak-621-header-box">
-                            <div class="mushak-621-badge-container">
-                                <div class="mushak-621-badge">মূসক-৬.২.১</div>
+                    <t t-foreach="unique_prods" t-as="up">
+                        <t t-set="grp_rows" t-value="[r for r in raw_rows if str(r.get('description') or '').strip() == up]"/>
+                        <div t-attf-class="page mushak-621-page {{ 'mushak-621-page-break' if up_index != 0 else '' }}">
+
+                            <!-- Top Government Title -->
+                            <div class="mushak-621-top-gov">
+                                <div class="mushak-621-top-gov-1">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
+                                <div class="mushak-621-top-gov-2">জাতীয় রাজস্ব বোর্ড</div>
                             </div>
-                            <div class="mushak-621-title-block">
-                                <div class="mushak-621-title-1">প্রতিষ্ঠানের নাম, ঠিকানা ও বিন</div>
-                                <div class="mushak-621-title-2">ক্রয়-বিক্রয় হিসাব</div>
-                                <div class="mushak-621-title-3">(পণ্য বা সেবা প্রক্রিয়াকরণে সম্পৃক্ত নয় (ব্যবসায়ী) এমন নিবন্ধিত বা তালিকাভুক্ত ব্যক্তির জন্য প্রযোজ্য)</div>
-                                <div class="mushak-621-title-4">[ বিধি ৪০ এর উপ-বিধি (১) এর দফা (খখ) ও বিধি ৪১(ক) দ্রষ্টব্য ]</div>
+
+                            <!-- Statutory Header Box -->
+                            <div class="mushak-621-header-box">
+                                <div t-if="up != '__empty__' and up" class="mushak-621-product-box"><t t-esc="up"/></div>
+                                <div class="mushak-621-badge-container">
+                                    <div class="mushak-621-badge">মূসক-৬.২.১</div>
+                                </div>
+                                <div class="mushak-621-title-block">
+                                    <div class="mushak-621-title-1">প্রতিষ্ঠানের নাম, ঠিকানা ও বিন</div>
+                                    <div class="mushak-621-title-2">ক্রয়-বিক্রয় হিসাব</div>
+                                    <div class="mushak-621-title-3">(পণ্য বা সেবা প্রক্রিয়াকরণে সম্পৃক্ত নয় (ব্যবসায়ী) এমন নিবন্ধিত বা তালিকাভুক্ত ব্যক্তির জন্য প্রযোজ্য)</div>
+                                    <div class="mushak-621-title-4">[ বিধি ৪০ এর উপ-বিধি (১) এর দফা (খখ) ও বিধি ৪১(ক) দ্রষ্টব্য ]</div>
+                                </div>
                             </div>
-                        </div>
 
                         <!-- 26-Column Table -->
                         <table class="mushak-621-table">
@@ -294,46 +340,98 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="o._mushak_621_rows()" t-as="row">
+                                <t t-if="grp_rows">
+                                    <t t-foreach="grp_rows" t-as="row">
+                                        <t t-set="seller" t-value="row.get('seller') or {}"/>
+                                        <t t-set="buyer" t-value="row.get('buyer') or {}"/>
+                                        <t t-set="col_2_date" t-value="row.get('opening_effective_date') if row_index == 0 else row.get('date')"/>
+                                        <t t-set="txt" t-value="{
+                                            'date': col_2_date.strftime('%d-%m-%Y') if col_2_date else '',
+                                            'seller_name': str(seller.get('name') or '').strip(),
+                                            'seller_address': str(seller.get('address') or '').strip(),
+                                            'seller_identifier': str(seller.get('identifier') or '').strip(),
+                                            'purchase_reference': str(row.get('purchase_reference') or '').strip(),
+                                            'purchase_date': row['purchase_date'].strftime('%d-%m-%Y') if row.get('purchase_date') else '',
+                                            'description': str(row.get('description') or '').strip(),
+                                            'buyer_name': str(buyer.get('name') or '').strip(),
+                                            'buyer_address': str(buyer.get('address') or '').strip(),
+                                            'buyer_identifier': str(buyer.get('identifier') or '').strip(),
+                                            'sale_reference': str(row.get('sale_reference') or '').strip(),
+                                            'sale_date': row['sale_date'].strftime('%d-%m-%Y') if row.get('sale_date') else '',
+                                            'remarks': str(row.get('remarks') or '').strip(),
+                                        }"/>
+                                        <tr class="mushak-621-data-row">
+                                            <td><t t-esc="row_index + 1"/></td>
+                                            <td t-att-class="'' if txt['date'] else 'mushak-621-empty-cell'"><t t-esc="txt['date'] or '--'"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('opening_qty') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('opening_value') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('purchase_qty') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('purchase_value') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('total_qty') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('total_value') or 0.0)"/></td>
+                                            <td t-att-class="'' if txt['seller_name'] else 'mushak-621-empty-cell'"><t t-esc="txt['seller_name'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['seller_address'] else 'mushak-621-empty-cell'"><t t-esc="txt['seller_address'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['seller_identifier'] else 'mushak-621-empty-cell'"><t t-esc="txt['seller_identifier'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['purchase_reference'] else 'mushak-621-empty-cell'"><t t-esc="txt['purchase_reference'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['purchase_date'] else 'mushak-621-empty-cell'"><t t-esc="txt['purchase_date'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['description'] else 'mushak-621-empty-cell'"><t t-esc="txt['description'] or '--'"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('sale_qty') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('sale_value') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('sd') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('vat') or 0.0)"/></td>
+                                            <td t-att-class="'' if txt['buyer_name'] else 'mushak-621-empty-cell'"><t t-esc="txt['buyer_name'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['buyer_address'] else 'mushak-621-empty-cell'"><t t-esc="txt['buyer_address'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['buyer_identifier'] else 'mushak-621-empty-cell'"><t t-esc="txt['buyer_identifier'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['sale_reference'] else 'mushak-621-empty-cell'"><t t-esc="txt['sale_reference'] or '--'"/></td>
+                                            <td t-att-class="'' if txt['sale_date'] else 'mushak-621-empty-cell'"><t t-esc="txt['sale_date'] or '--'"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('closing_qty') or 0.0)"/></td>
+                                            <td><t t-esc="'{:,.2f}'.format(row.get('closing_value') or 0.0)"/></td>
+                                            <td t-att-class="'' if txt['remarks'] else 'mushak-621-empty-cell'"><t t-esc="txt['remarks'] or '--'"/></td>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <!-- Exact single blank row when no transactions exist -->
                                     <tr class="mushak-621-data-row">
-                                        <td t-esc="row['serial']"/>
-                                        <td t-esc="row['date']"/>
-                                        <td t-esc="row.get('opening_qty') if row.get('opening_qty') is not None else ''"/>
-                                        <td t-esc="'%.2f' % row['opening_value'] if row.get('opening_value') is not None else ''"/>
-                                        <td t-esc="row.get('purchase_qty') if row.get('purchase_qty') is not None else ''"/>
-                                        <td t-esc="'%.2f' % row['purchase_value'] if row.get('purchase_value') is not None else ''"/>
-                                        <td t-esc="row.get('total_qty', '')"/>
-                                        <td t-esc="'%.2f' % row['total_value'] if row.get('total_value') is not None else ''"/>
-                                        <td t-esc="row.get('seller', {}).get('name', '')"/>
-                                        <td t-esc="row.get('seller', {}).get('address', '')"/>
-                                        <td t-esc="row.get('seller', {}).get('identifier', '')"/>
-                                        <td t-esc="row.get('purchase_reference', '')"/>
-                                        <td t-esc="row.get('purchase_date', '')"/>
-                                        <td t-esc="row.get('description', '')"/>
-                                        <td t-esc="row.get('sale_qty') if row.get('sale_qty') is not None else ''"/>
-                                        <td t-esc="'%.2f' % row['sale_value'] if row.get('sale_value') is not None else ''"/>
-                                        <td t-esc="'%.2f' % row['sd'] if row.get('sd') is not None else ''"/>
-                                        <td t-esc="'%.2f' % row['vat'] if row.get('vat') is not None else ''"/>
-                                        <td t-esc="row.get('buyer', {}).get('name', '')"/>
-                                        <td t-esc="row.get('buyer', {}).get('address', '')"/>
-                                        <td t-esc="row.get('buyer', {}).get('identifier', '')"/>
-                                        <td t-esc="row.get('sale_reference', '')"/>
-                                        <td t-esc="row.get('sale_date', '')"/>
-                                        <td t-esc="row.get('closing_qty', '')"/>
-                                        <td t-esc="'%.2f' % row['closing_value'] if row.get('closing_value') is not None else ''"/>
-                                        <td/>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
+                                        <td>&#160;</td>
                                     </tr>
                                 </t>
                             </tbody>
                         </table>
 
-                        <!-- Statutory Footnotes (বিশেষ দ্রষ্টব্যঃ) -->
-                        <div class="mushak-621-notes">
-                            <div class="mushak-621-notes-title">বিশেষ দ্রষ্টব্যঃ</div>
-                            <div class="mushak-621-notes-item">* যেইক্ষেত্রে অনিবন্ধিত ব্যক্তির নিকট হইতে পণ্য ক্রয় বা অনিবন্ধিত ব্যক্তির নিকট পণ্য বিক্রয় করা হইবে সেইক্ষেত্রে উক্ত ব্যক্তির পূর্ণাঙ্গ নাম, ঠিকানা ও জাতীয় পরিচয়পত্র নং যথাযথভাবে সংশ্লিষ্ট কলামে [(৯), (১০), (১১),(১৯),(২০)ও(২১)] আবশ্যিকভাবে উল্লেখ করিতে হইবে।</div>
-                        </div>
+                            <!-- Statutory Footnotes (বিশেষ দ্রষ্টব্যঃ) -->
+                            <div class="mushak-621-notes">
+                                <div class="mushak-621-notes-title">বিশেষ দ্রষ্টব্যঃ</div>
+                                <div class="mushak-621-notes-item">* যেইক্ষেত্রে অনিবন্ধিত ব্যক্তির নিকট হইতে পণ্য ক্রয় বা অনিবন্ধিত ব্যক্তির নিকট পণ্য বিক্রয় করা হইবে সেইক্ষেত্রে উক্ত ব্যক্তির পূর্ণাঙ্গ নাম, ঠিকানা ও জাতীয় পরিচয়পত্র নং যথাযথভাবে সংশ্লিষ্ট কলামে [(৯), (১০), (১১),(১৯),(২০)ও(২১)] আবশ্যিকভাবে উল্লেখ করিতে হইবে।</div>
+                            </div>
 
-                    </div>
+                        </div>
+                    </t>
                 </div>
             </t>
         </t>
