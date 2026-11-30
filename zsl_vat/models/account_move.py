@@ -163,15 +163,42 @@ class AccountMove(models.Model):
     @api.onchange('partner_id')
     def _onchange_vat_partner(self):
         if self.partner_id:
-            self.vat_vds_rate = self.partner_id.vat_vds_rate
+            if self._vat_partner_is_vds_applicable():
+                self.vat_vds_rate = self.partner_id.vat_vds_rate
+            else:
+                self.vat_vds_rate = 0.0
             if self.move_type in ('in_invoice', 'in_refund') and self.partner_id.vat_registration_status == 'unregistered':
                 self.vat_vds_reverse_charge = True
 
     @api.onchange('invoice_line_ids')
     def _onchange_vat_lines(self):
         rates = self.invoice_line_ids.mapped('product_id.product_tmpl_id.vat_vds_rate')
-        if rates and not self.vat_vds_rate:
+        if rates and not self.vat_vds_rate and self._vat_partner_is_vds_applicable():
             self.vat_vds_rate = max(rates)
+
+    def _vat_partner_is_vds_applicable(self):
+        """Return whether this document's counterparty is within VDS scope.
+
+        On a sale, VDS can only be suffered from a designated withholding
+        customer.  On a purchase, it can only be deducted from a supplier
+        marked as VDS-applicable.  Keeping this rule in one place ensures a
+        manually entered rate cannot bypass the partner master flags.
+        """
+        self.ensure_one()
+        if self.move_type in ('out_invoice', 'out_refund'):
+            return self.partner_id.vat_vds_withholding_entity
+        if self.move_type in ('in_invoice', 'in_refund'):
+            return self.partner_id.vat_vds_applicable_supplier
+        return False
+
+    def _check_vds_partner_eligibility(self):
+        for move in self:
+            if move.vat_vds_rate and not move._vat_partner_is_vds_applicable():
+                if move.move_type in ('out_invoice', 'out_refund'):
+                    message = _('Select a customer marked as a VDS Withholding Entity before applying VDS.')
+                else:
+                    message = _('Select a supplier marked as VDS-applicable before applying VDS.')
+                raise ValidationError(message)
 
     def _check_vat_period_open(self):
         Period = self.env['vat.period']
@@ -204,6 +231,7 @@ class AccountMove(models.Model):
                 move.vat_unit_id = units.id
         self._check_vat_period_open()
         self._check_price_declarations()
+        self._check_vds_partner_eligibility()
         self._vat_validate_purchase_compliance()
         result = super().action_post()
         for move in self:
@@ -228,7 +256,9 @@ class AccountMove(models.Model):
                     'DATE:%s' % (move.invoice_date or move.date or ''),
                     'TOTAL:%s' % move.amount_total,
                 ))})
-            if move.vat_vds_rate and move.vat_vds_amount and not move.vat_vds_certificate_ids:
+            if (move.vat_vds_rate and move.vat_vds_amount
+                    and move._vat_partner_is_vds_applicable()
+                    and not move.vat_vds_certificate_ids):
                 direction = 'deducted' if move.move_type in ('in_invoice', 'in_refund') else 'suffered'
                 self.env['vat.vds.certificate'].sudo().create({'company_id': move.company_id.id, 'unit_id': move.vat_unit_id.id, 'partner_id': move.partner_id.id, 'move_id': move.id, 'direction': direction, 'base_amount': abs(move.vat_taxable_amount), 'rate': move.vat_vds_rate})
         self._vat_create_capital_credit_schedules()

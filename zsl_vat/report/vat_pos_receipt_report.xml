@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="action_report_vat_pos_receipt" model="ir.actions.report">
+    <field name="name">VAT POS Receipt — Mushak 6.3</field>
+    <field name="model">pos.order</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">zsl_vat.report_vat_pos_receipt</field>
+    <field name="report_file">zsl_vat.report_vat_pos_receipt</field>
+    <field name="binding_model_id" ref="point_of_sale.model_pos_order"/>
+    <field name="binding_type">report</field>
+  </record>
+  <template id="report_vat_pos_receipt">
+    <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+      <h3 class="text-center">VAT POS Receipt — Mushak 6.3</h3>
+      <table class="table table-sm table-borderless"><tr><td><strong>Seller</strong><br/><span t-esc="o.company_id.vat_legal_name or o.company_id.name"/><br/>BIN: <span t-esc="o.company_id.vat_bin"/></td><td><strong>Receipt no.</strong><br/><span t-field="o.vat_mushak_number"/><br/><span t-field="o.date_order"/></td><td class="text-end"><img t-att-src="'/report/barcode/QR/%s?width=140&amp;height=140' % o.vat_qr_payload" alt="VAT QR"/></td></tr></table>
+      <table class="table table-sm table-bordered"><thead><tr><th>Item / HS Code</th><th class="text-end">Qty</th><th class="text-end">Taxable value</th><th class="text-end">SD</th><th class="text-end">VAT</th><th class="text-end">Total</th></tr></thead><tbody><tr t-foreach="o.lines.filtered('product_id')" t-as="line"><td><span t-esc="line.product_id.display_name"/> / <span t-esc="(line.product_id.product_tmpl_id.vat_hs_code_id or line.product_id.product_tmpl_id.hs_code_id).code or ''"/></td><td class="text-end"><span t-esc="line.qty"/></td><td class="text-end"><span t-esc="'%.2f' % line.price_subtotal"/></td><td class="text-end"><span t-esc="'%.2f' % o._vat_pos_tax_components(line)[1]"/></td><td class="text-end"><span t-esc="'%.2f' % o._vat_pos_tax_components(line)[0]"/></td><td class="text-end"><span t-esc="'%.2f' % line.price_subtotal_incl"/></td></tr></tbody><tfoot><tr><th colspan="2">Total</th><th class="text-end"><span t-esc="'%.2f' % o.vat_taxable_amount"/></th><th class="text-end"><span t-esc="'%.2f' % o.vat_sd_amount"/></th><th class="text-end"><span t-esc="'%.2f' % o.vat_output_amount"/></th><th class="text-end"><span t-esc="'%.2f' % o.amount_total"/></th></tr></tfoot></table>
+    </div></t></t></t>
+  </template>
+</odoo>

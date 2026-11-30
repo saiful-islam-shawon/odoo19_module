@@ -11,7 +11,7 @@
         # Community modules used by the VAT workflows.  Do not depend on the
         # Enterprise-only sale_subscription module: recurring VAT services are
         # handled by vat.service.plan instead.
-        'point_of_sale', 'project', 'hr_timesheet',
+        'point_of_sale', 'project', 'hr_timesheet', 'sale_timesheet',
     ],
     'data': [
         'security/zsl_vat_security.xml',
@@ -42,6 +42,7 @@
         'report/mushak_62_report.xml',
         'report/mushak_621_report.xml',
         'report/mushak_63_report.xml',
+        'report/vat_pos_receipt_report.xml',
         'report/mushak_64_report.xml',
         'report/mushak_65_report.xml',
         'report/mushak_66_report.xml',

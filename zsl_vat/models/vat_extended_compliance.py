@@ -344,6 +344,11 @@ class VatTimesheetBilling(models.Model):
     partner_id = fields.Many2one('res.partner', required=True)
     product_id = fields.Many2one('product.product', required=True, domain="[('type', '=', 'service')]")
     price_per_hour = fields.Monetary(currency_field='currency_id', required=True)
+    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('company_id', '=', company_id), ('state', 'in', ('sale', 'done'))]")
+    sale_line_id = fields.Many2one('sale.order.line', string='Service Order Line', domain="[('order_id', '=', sale_order_id), ('product_id.type', '=', 'service')]")
+    project_id = fields.Many2one('project.project', string='Project', domain="[('company_id', '=', company_id)]")
+    task_id = fields.Many2one('project.task', string='Task', domain="[('project_id', '=', project_id)]")
+    milestone_id = fields.Many2one('project.milestone', string='Milestone', domain="[('project_id', '=', project_id)]")
     work_date_from = fields.Date(required=True)
     work_date_to = fields.Date(required=True)
     timesheet_ids = fields.Many2many('account.analytic.line', string='Timesheets', domain="[('vat_timesheet_billing_id', '=', False)]")
@@ -359,6 +364,75 @@ class VatTimesheetBilling(models.Model):
             record.total_hours = sum(record.timesheet_ids.mapped('unit_amount'))
             record.amount = record.total_hours * record.price_per_hour
 
+    @api.onchange('sale_order_id')
+    def _onchange_sale_order_id(self):
+        for record in self:
+            if record.sale_order_id:
+                record.partner_id = record.sale_order_id.partner_id
+
+    @api.onchange('sale_line_id')
+    def _onchange_sale_line_id(self):
+        for record in self:
+            if record.sale_line_id:
+                record.sale_order_id = record.sale_line_id.order_id
+                record.partner_id = record.sale_line_id.order_id.partner_id
+                record.product_id = record.sale_line_id.product_id
+                record.price_per_hour = record.sale_line_id.price_unit
+
+    @api.onchange('milestone_id')
+    def _onchange_milestone_id(self):
+        for record in self:
+            if record.milestone_id:
+                record.project_id = record.milestone_id.project_id
+                record.sale_line_id = record.milestone_id.sale_line_id
+                record._onchange_sale_line_id()
+
+    def _billable_timesheet_domain(self):
+        self.ensure_one()
+        domain = [
+            ('company_id', '=', self.company_id.id),
+            ('date', '>=', self.work_date_from), ('date', '<=', self.work_date_to),
+            ('vat_timesheet_billing_id', '=', False), ('timesheet_invoice_id', '=', False),
+            ('so_line', '!=', False),
+        ]
+        if self.project_id:
+            domain.append(('project_id', '=', self.project_id.id))
+        if self.task_id:
+            domain.append(('task_id', '=', self.task_id.id))
+        if self.sale_line_id:
+            domain.append(('so_line', '=', self.sale_line_id.id))
+        elif self.sale_order_id:
+            domain.append(('order_id', '=', self.sale_order_id.id))
+        return domain
+
+    def action_load_billable_work(self):
+        """Load only work that Odoo still considers uninvoiced and billable."""
+        Timesheet = self.env['account.analytic.line']
+        for record in self:
+            if not (record.sale_order_id or record.sale_line_id or record.project_id or record.task_id):
+                raise UserError(_('Select a Sales Order, service line, project, or task before loading billable work.'))
+            timesheets = Timesheet.search(record._billable_timesheet_domain(), order='date, id')
+            if not timesheets:
+                raise UserError(_('No uninvoiced billable timesheets match the selected source and date range.'))
+            source_lines = timesheets.mapped('so_line')
+            if len(source_lines) != 1:
+                raise ValidationError(_('Select a single service order line when the selected work belongs to multiple sales lines.'))
+            source_line = source_lines[0]
+            record.write({
+                'timesheet_ids': [(6, 0, timesheets.ids)],
+                'sale_line_id': source_line.id,
+                'sale_order_id': source_line.order_id.id,
+                'partner_id': source_line.order_id.partner_id.id,
+                'product_id': source_line.product_id.id,
+                'price_per_hour': source_line.price_unit,
+            })
+
+    def _sale_line_for_invoice(self):
+        self.ensure_one()
+        if self.milestone_id:
+            return self.milestone_id.sale_line_id
+        return self.sale_line_id or self.timesheet_ids.mapped('so_line')[:1]
+
     @api.constrains('work_date_from', 'work_date_to', 'price_per_hour')
     def _check_dates(self):
         for record in self:
@@ -369,24 +443,57 @@ class VatTimesheetBilling(models.Model):
 
     def action_create_invoice(self):
         for record in self:
-            if record.state != 'draft' or not record.timesheet_ids:
-                raise UserError(_('Select uninvoiced timesheets before creating the service invoice.'))
+            if record.state != 'draft':
+                raise UserError(_('Only draft billing batches can create a service invoice.'))
+            if not record.timesheet_ids and not record.milestone_id:
+                raise UserError(_('Load billable timesheets or select a milestone before creating the service invoice.'))
             outside = record.timesheet_ids.filtered(lambda line: line.date < record.work_date_from or line.date > record.work_date_to)
             if outside:
                 raise ValidationError(_('Every selected timesheet must fall inside the billing period.'))
+            already_invoiced = record.timesheet_ids.filtered(lambda line: line.timesheet_invoice_id or line.vat_timesheet_billing_id)
+            if already_invoiced:
+                raise ValidationError(_('Selected work has already been assigned to an invoice or VAT billing batch.'))
+            if record.milestone_id and record.milestone_id.vat_timesheet_billing_id:
+                raise ValidationError(_('This milestone has already been used in a VAT billing batch.'))
+            sale_line = record._sale_line_for_invoice()
+            if not sale_line:
+                raise ValidationError(_('A linked service order line is required for VAT project billing.'))
+            if record.milestone_id:
+                quantity = record.milestone_id.product_uom_qty
+                price_unit = sale_line.price_unit
+                description = _('%s — milestone service') % record.milestone_id.display_name
+            else:
+                quantity = record.total_hours
+                price_unit = record.price_per_hour
+                description = _('%s — timesheet service') % record.product_id.display_name
             invoice = self.env['account.move'].create({
                 'move_type': 'out_invoice', 'partner_id': record.partner_id.id, 'invoice_date': record.work_date_to,
                 'vat_unit_id': record.unit_id.id, 'vat_timesheet_billing_id': record.id,
                 'vat_supply_stage': 'progress', 'vat_time_of_supply_date': record.work_date_to,
-                'invoice_line_ids': [(0, 0, {'product_id': record.product_id.id, 'name': _('%s — timesheet service') % record.product_id.display_name, 'quantity': record.total_hours, 'price_unit': record.price_per_hour})],
+                'invoice_line_ids': [(0, 0, {
+                    'product_id': sale_line.product_id.id, 'name': description,
+                    'quantity': quantity, 'price_unit': price_unit,
+                    'sale_line_ids': [(6, 0, sale_line.ids)],
+                })],
             })
-            record.timesheet_ids.write({'vat_timesheet_billing_id': record.id})
+            record.timesheet_ids.write({
+                'vat_timesheet_billing_id': record.id,
+                'timesheet_invoice_id': invoice.id,
+            })
+            if record.milestone_id:
+                record.milestone_id.vat_timesheet_billing_id = record.id
             record.write({'invoice_id': invoice.id, 'state': 'invoiced'})
             return {'type': 'ir.actions.act_window', 'res_model': 'account.move', 'view_mode': 'form', 'res_id': invoice.id}
 
 
 class AccountAnalyticLineVat(models.Model):
     _inherit = 'account.analytic.line'
+
+    vat_timesheet_billing_id = fields.Many2one('vat.timesheet.billing', string='VAT Billing Batch', copy=False, readonly=True)
+
+
+class ProjectMilestoneVat(models.Model):
+    _inherit = 'project.milestone'
 
     vat_timesheet_billing_id = fields.Many2one('vat.timesheet.billing', string='VAT Billing Batch', copy=False, readonly=True)
 
@@ -403,28 +510,109 @@ class PosOrderVat(models.Model):
     vat_unit_id = fields.Many2one('vat.unit', string='VAT Unit', related='config_id.vat_unit_id', store=True, readonly=True)
     vat_mushak_number = fields.Char(string='Mushak 6.3 Number', readonly=True, copy=False, index=True)
     vat_invoice_id = fields.Many2one('account.move', string='VAT Invoice', readonly=True, copy=False)
+    vat_qr_payload = fields.Char(string='Mushak QR Payload', readonly=True, copy=False)
+    vat_taxable_amount = fields.Monetary(string='VAT Taxable Value', compute='_compute_vat_pos_amounts', store=True, currency_field='currency_id')
+    vat_output_amount = fields.Monetary(string='VAT Amount', compute='_compute_vat_pos_amounts', store=True, currency_field='currency_id')
+    vat_sd_amount = fields.Monetary(string='Supplementary Duty', compute='_compute_vat_pos_amounts', store=True, currency_field='currency_id')
+    def _vat_pos_tax_components(self, line):
+        """Split one POS line's configured taxes into VAT and SD heads."""
+        self.ensure_one()
+        taxes = line.tax_ids_after_fiscal_position
+        values = taxes.compute_all(
+            line.price_unit * (1 - (line.discount or 0.0) / 100.0),
+            currency=self.currency_id, quantity=line.qty,
+            product=line.product_id, partner=self.partner_id,
+        ).get('taxes', [])
+        product = line.product_id.product_tmpl_id
+        code_domain = []
+        if product.vat_hs_code_id:
+            code_domain.append(('hs_code_id', '=', product.vat_hs_code_id.id))
+        if product.hs_code_id:
+            code_domain.append(('zencore_hs_code_id', '=', product.hs_code_id.id))
+        if len(code_domain) == 2:
+            code_domain = ['|', *code_domain]
+        vat = sd = 0.0
+        TaxRule = self.env['vat.tax.rule']
+        order_date = fields.Date.to_date(self.date_order) or fields.Date.context_today(self)
+        for value in values:
+            rules = TaxRule.search([
+                ('account_tax_id', '=', value['id']), ('active', '=', True),
+                ('sale_applicable', '=', True), ('date_from', '<=', order_date),
+                '|', ('date_to', '=', False), ('date_to', '>=', order_date), *code_domain,
+            ]) if code_domain else TaxRule.browse()
+            heads = set(rules.mapped('tax_head'))
+            if 'vat' in heads:
+                vat += value['amount']
+            elif 'sd' in heads:
+                sd += value['amount']
+        return vat, sd
 
-    def action_pos_order_paid(self):
-        result = super().action_pos_order_paid()
+    @api.depends('lines.price_subtotal', 'lines.price_unit', 'lines.qty', 'lines.discount',
+                 'lines.tax_ids_after_fiscal_position', 'lines.product_id', 'date_order')
+    def _compute_vat_pos_amounts(self):
+        for order in self:
+            order.vat_taxable_amount = sum(order.lines.mapped('price_subtotal'))
+            vat = sd = 0.0
+            for line in order.lines.filtered('product_id'):
+                line_vat, line_sd = order._vat_pos_tax_components(line)
+                vat += line_vat
+                sd += line_sd
+            order.vat_output_amount = vat
+            order.vat_sd_amount = sd
+
+    def _check_vat_pos_compliance(self):
+        for order in self:
+            if not order.vat_unit_id:
+                raise ValidationError(_('Configure a VAT Unit on the POS before completing VAT sales.'))
+            if not order.company_id.vat_bin or not order.company_id.vat_bin.isdigit() or len(order.company_id.vat_bin) != 13:
+                raise ValidationError(_('A valid 13-digit company VAT BIN is required for a POS VAT receipt.'))
+            for line in order.lines.filtered('product_id'):
+                product = line.product_id.product_tmpl_id
+                if not (product.vat_hs_code_id or product.hs_code_id):
+                    raise ValidationError(_('%s has no HS/service code.') % product.display_name)
+                taxable_taxes = line.tax_ids_after_fiscal_position.filtered(lambda tax: tax.amount)
+                if taxable_taxes and not any(order._vat_pos_tax_components(line)):
+                    raise ValidationError(_('%s has taxable POS taxes without an active VAT/SD tax-rule mapping.') % product.display_name)
+
+    def _ensure_vat_receipt_values(self):
         for order in self:
             if not order.vat_mushak_number:
                 order.vat_mushak_number = self.env['vat.document.series'].next_number(
                     '63', order.company_id, order.vat_unit_id, fields.Date.to_date(order.date_order),
                 )
+            if not order.vat_qr_payload:
+                order.vat_qr_payload = '|'.join((
+                    'BIN:%s' % order.company_id.vat_bin,
+                    'MUSHAK:%s' % order.vat_mushak_number,
+                    'POS:%s' % order.name,
+                    'DATE:%s' % (fields.Date.to_date(order.date_order) or ''),
+                    'TOTAL:%s' % order.amount_total,
+                ))
+
+    def action_pos_order_paid(self):
+        self._check_vat_pos_compliance()
+        result = super().action_pos_order_paid()
+        self._ensure_vat_receipt_values()
         return result
 
     def _generate_pos_order_invoice(self):
+        self._check_vat_pos_compliance()
         invoices = super()._generate_pos_order_invoice()
         # Odoo returns a single invoice for a single POS order.  Keep the link
         # only for the corresponding order record(s), without re-posting it.
         for order in self:
-            if not order.vat_mushak_number:
-                order.vat_mushak_number = self.env['vat.document.series'].next_number('63', order.company_id, order.vat_unit_id, fields.Date.to_date(order.date_order))
+            order._ensure_vat_receipt_values()
             if invoices and not order.vat_invoice_id:
                 order.vat_invoice_id = invoices.id
                 if not invoices.vat_mushak_number:
                     invoices.vat_mushak_number = order.vat_mushak_number
         return invoices
+
+    def action_print_vat_pos_receipt(self):
+        self.ensure_one()
+        if not self.vat_mushak_number:
+            raise UserError(_('Complete payment before printing the VAT POS receipt.'))
+        return self.env.ref('zsl_vat.action_report_vat_pos_receipt').report_action(self)
 
 
 class VatNbrConnector(models.Model):

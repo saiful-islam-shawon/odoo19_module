@@ -18,10 +18,15 @@ class ResPartner(models.Model):
     @api.constrains('vat_bin', 'vat_legacy_bin')
     def _check_vat_bins(self):
         for partner in self:
-            for value, label in ((partner.vat_bin, _('VAT BIN')), (partner.vat_legacy_bin, _('Legacy BIN'))):
-                if value and (not value.isdigit() or len(value) not in (11, 13)):
-                    raise ValidationError(_('%s must contain exactly 11 or 13 digits.', label))
+            if partner.vat_bin and (not partner.vat_bin.isdigit() or len(partner.vat_bin) != 13):
+                raise ValidationError(_('VAT BIN must contain exactly 13 digits.'))
+            if partner.vat_legacy_bin and (not partner.vat_legacy_bin.isdigit() or len(partner.vat_legacy_bin) != 11):
+                raise ValidationError(_('Legacy BIN must contain exactly 11 digits.'))
             if partner.vat_bin:
                 duplicate = self.with_context(active_test=False).search([('vat_bin', '=', partner.vat_bin), ('id', '!=', partner.id)], limit=1)
                 if duplicate:
                     raise ValidationError(_('VAT BIN %s is already assigned to %s.', partner.vat_bin, duplicate.display_name))
+            if partner.vat_legacy_bin:
+                duplicate = self.with_context(active_test=False).search([('vat_legacy_bin', '=', partner.vat_legacy_bin), ('id', '!=', partner.id)], limit=1)
+                if duplicate:
+                    raise ValidationError(_('Legacy BIN %s is already assigned to %s.', partner.vat_legacy_bin, duplicate.display_name))

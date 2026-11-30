@@ -168,7 +168,7 @@
                             }
                             .mushak-66-date-value {
                                 display: inline-block;
-                                padding-left: 36px;
+                                padding-left: 14px;
                             }
                             .mushak-66-intro {
                                 font-size: 8.8pt;
@@ -181,6 +181,13 @@
                                 border-collapse: collapse;
                                 border: 1px solid #000;
                                 table-layout: fixed;
+                            }
+                            .mushak-66-table thead {
+                                display: table-header-group;
+                            }
+                            .mushak-66-table tr {
+                                page-break-inside: avoid;
+                                break-inside: avoid;
                             }
                             .mushak-66-table th, .mushak-66-table td {
                                 border: 1px solid #000;
@@ -238,35 +245,46 @@
                         <div class="mushak-66-banner">উৎসে কর কর্তন সনদপত্র</div>
                         <div class="mushak-66-rule-text">বিধি ৪০ এর উপ-বিধি (১) এর দফা (চ) দ্রষ্টব্য</div>
 
-                        <!-- Deducting Entity Info Block (Blank value slots aligned cleanly after colon) -->
+                        <t t-set="company_name" t-value="(o.company_id.name or '').strip() or '--'"/>
+                        <t t-set="company_addr_parts" t-value="[p.strip() for p in [o.company_id.street, o.company_id.street2, o.company_id.city, o.company_id.state_id.name if o.company_id.state_id else False, o.company_id.zip, o.company_id.country_id.name if o.company_id.country_id else False] if p and p.strip()]"/>
+                        <t t-set="company_address" t-value="', '.join(company_addr_parts) or '--'"/>
+                        <t t-set="company_bin" t-value="(o.company_id.vat_bin or '').strip() or '--'"/>
+                        <t t-set="certificate_no" t-value="(o.name or '').strip() or '--'"/>
+                        <t t-set="certificate_date" t-value="o.certificate_date.strftime('%d-%m-%Y') if o.certificate_date else '--'"/>
+                        <t t-set="signatory_name" t-value="((o.env.company or o.company_id).vat_authorised_person_name or '').strip() or '--'"/>
+                        <t t-set="supplier_name" t-value="(o.partner_id.name or '').strip() or '--'"/>
+                        <t t-set="supplier_bin" t-value="(o.partner_id.vat_bin or '').strip() or '--'"/>
+                        <t t-set="partner_bills" t-value="o.env['account.move'].search([('company_id', '=', o.company_id.id), ('partner_id', '=', o.partner_id.id), ('move_type', 'in', ('in_invoice', 'in_refund')), ('state', '=', 'posted'), ('payment_state', '=', 'paid')], order='invoice_date asc, id asc')"/>
+
+                        <!-- Deducting Entity Info Block -->
                         <table class="mushak-66-info-table">
                             <tr>
                                 <td class="mushak-66-info-label">উৎসে কর কর্তনকারী সত্তার নাম</td>
                                 <td class="mushak-66-info-colon">:</td>
-                                <td class="mushak-66-info-value">&#160;</td>
+                                <td class="mushak-66-info-value" t-esc="company_name"/>
                             </tr>
                             <tr>
                                 <td class="mushak-66-info-label">উৎসে কর কর্তনকারী সত্তার ঠিকানা</td>
                                 <td class="mushak-66-info-colon">:</td>
-                                <td class="mushak-66-info-value">&#160;</td>
+                                <td class="mushak-66-info-value" t-esc="company_address"/>
                             </tr>
                             <tr>
                                 <td class="mushak-66-info-label">উৎসে কর কর্তনকারী সত্তার বি আই এন (প্রযোজ্য ক্ষেত্রে)</td>
                                 <td class="mushak-66-info-colon">:</td>
-                                <td class="mushak-66-info-value">&#160;</td>
+                                <td class="mushak-66-info-value" t-esc="company_bin"/>
                             </tr>
                         </table>
 
-                        <!-- Certificate Number & Issue Date Line (Blank value slots) -->
+                        <!-- Certificate Number & Issue Date Line -->
                         <table class="mushak-66-cert-table">
                             <tr>
                                 <td style="width: 53%; text-align: left;">
                                     <span>উৎসে কর কর্তন সনদপত্র নং :</span>
-                                    <span class="mushak-66-cert-value">&#160;</span>
+                                    <span class="mushak-66-cert-value" t-esc="certificate_no"/>
                                 </td>
                                 <td style="width: 47%; text-align: left;">
                                     <span>জারির তারিখ :</span>
-                                    <span class="mushak-66-date-value">&#160;</span>
+                                    <span class="mushak-66-date-value" t-esc="certificate_date"/>
                                 </td>
                             </tr>
                         </table>
@@ -276,7 +294,7 @@
                             এই মর্মে প্রত্যয়ন করা যাইতেছে যে, আইনের ধারা ৪৯ অনুযায়ী উৎসে কর কর্তনযোগ্য সরবরাহ হইতে প্রযোজ্য মূল্য সংযোজন কর বাবদ উৎসে কর কর্তন করা হইল। কর্তনকৃত মূল্য সংযোজন করের অর্থ বুক ট্রান্সফার / ট্রেজারি চালান / দাখিলপত্রে বৃদ্ধিকারী সমন্বয়ের মাধ্যমে সরকারি কোষাগারে জমা প্রদান করা হইয়াছে। কপি এতদসংগে সংযুক্ত করা হইল (প্রযোজ্য ক্ষেত্রে)।
                         </div>
 
-                        <!-- 8-Column VDS Table (8 Blank Rows) -->
+                        <!-- 8-Column VDS Table (Dynamic Paid Vendor Bills) -->
                         <table class="mushak-66-table">
                             <colgroup>
                                 <col style="width: 7.5%;"/>
@@ -305,13 +323,27 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="range(8)" t-as="row_idx">
+                                <t t-if="partner_bills">
+                                    <t t-foreach="partner_bills" t-as="bill">
+                                        <tr class="mushak-66-data-row">
+                                            <td t-esc="bill_index + 1"/>
+                                            <td t-esc="supplier_name"/>
+                                            <td t-esc="supplier_bin"/>
+                                            <td t-esc="(bill.vat_supplier_document_number or '').strip() or '--'"/>
+                                            <td t-esc="bill.vat_supplier_document_date.strftime('%d-%m-%Y') if bill.vat_supplier_document_date else '--'"/>
+                                            <td>&#160;</td>
+                                            <td>&#160;</td>
+                                            <td>&#160;</td>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <t t-else="">
                                     <tr class="mushak-66-data-row">
-                                        <td>&#160;</td>
-                                        <td>&#160;</td>
-                                        <td>&#160;</td>
-                                        <td>&#160;</td>
-                                        <td>&#160;</td>
+                                        <td>1</td>
+                                        <td t-esc="supplier_name"/>
+                                        <td t-esc="supplier_bin"/>
+                                        <td>--</td>
+                                        <td>--</td>
                                         <td>&#160;</td>
                                         <td>&#160;</td>
                                         <td>&#160;</td>
@@ -324,7 +356,7 @@
                         <div class="mushak-66-sign-block">
                             <div class="mushak-66-sign-title">ক্ষমতাপ্রাপ্ত কর্মকর্তার -</div>
                             <div class="mushak-66-sign-line">স্বাক্ষর :</div>
-                            <div class="mushak-66-sign-line">নাম :</div>
+                            <div class="mushak-66-sign-line">নাম : <span class="mushak-66-sign-name" t-esc="signatory_name"/></div>
                         </div>
 
                         <!-- Footnote -->

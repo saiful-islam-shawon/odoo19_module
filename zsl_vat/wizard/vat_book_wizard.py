@@ -1,6 +1,9 @@
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 from odoo.addons.zsl_vat.models.mushak_report import mushak_report_action
+from odoo.addons.zsl_vat.models.official_mushak_pdf import official_mushak_action
 
 
 class VatBookWizard(models.TransientModel):
@@ -104,43 +107,21 @@ class VatBookWizard(models.TransientModel):
             moves = moves.filtered(lambda move: self._lines(move))
         return moves.filtered('vat_is_high_value') if self.book_type == 'high_value' else moves
 
-    def _mushak_610_data(self):
-        """Prepare Mushak 6.10 QWeb data preserving existing high-value logic."""
+    def _pos_orders(self, date_from=None, date_to=None):
+        """Completed POS sales not already represented by a customer invoice."""
         self.ensure_one()
-        company = self.company_id or self.env.company
-        all_moves = self._moves()
-        purchases = all_moves.filtered(lambda move: move.move_type in ('in_invoice', 'in_refund'))
-        sales = all_moves.filtered(lambda move: move.move_type in ('out_invoice', 'out_refund'))
-
-        def build_rows(moves):
-            rows = []
-            for index, move in enumerate(moves, 1):
-                doc_date = move.invoice_date or move.date
-                address = ' '.join((move.partner_id.contact_address or '').split())
-                rows.append({
-                    'serial': str(index),
-                    'challan_no': (
-                        move.vat_mushak_number
-                        or move.vat_supplier_document_number
-                        or move.name
-                        or ''
-                    ).strip(),
-                    'issue_date': doc_date.strftime('%d-%m-%Y') if doc_date else '',
-                    'amount': float(move.amount_total or 0.0),
-                    'partner_name': (move.partner_id.name or '').strip(),
-                    'partner_address': address,
-                    'partner_bin': (move.partner_id.vat_bin or '').strip(),
-                })
-            return rows
-
-        return {
-            'company_name': (company.vat_legal_name or company.name or '').strip(),
-            'company_bin': (company.vat_bin or '').strip(),
-            'purchases': build_rows(purchases),
-            'sales': build_rows(sales),
-            'signatory_name': (getattr(company, 'vat_authorised_person_name', '') or '').strip(),
-            'print_date': fields.Date.context_today(self).strftime('%d-%m-%Y'),
-        }
+        if self.book_type != 'sales':
+            return self.env['pos.order']
+        range_from, range_to = self._date_range()
+        date_from = date_from or range_from
+        date_to = date_to or range_to
+        domain = [
+            ('company_id', '=', self.company_id.id), ('state', 'in', ('paid', 'done', 'invoiced')),
+            ('date_order', '>=', date_from),
+            ('date_order', '<', fields.Datetime.to_datetime(date_to) + relativedelta(days=1)),
+            ('vat_invoice_id', '=', False),
+        ]
+        return self.env['pos.order'].search(domain, order='date_order, name')
 
     def action_print(self):
         self.ensure_one()
@@ -165,7 +146,13 @@ class VatBookWizard(models.TransientModel):
             action['close_on_report_download'] = True
             return action
 
-        qweb_forms = {'purchase': '6.1', 'sales': '6.2', 'high_value': '6.10'}
+        qweb_forms = {'purchase': '6.1', 'sales': '6.2'}
         if self.book_type in qweb_forms:
             return mushak_report_action(self, qweb_forms[self.book_type])
-        raise UserError(_('Unsupported VAT book type: %s') % self.book_type)
+        # This renderer fills the prescribed Mushak PDF with live invoice-line
+        # values; the legacy QWeb template has only a blank specimen row.
+        action = official_mushak_action(self, '6.10')
+        # ``close`` makes the web client open the PDF in a new tab and then
+        # close this dialog (it runs an act_window_close afterwards).
+        action['close'] = True
+        return action

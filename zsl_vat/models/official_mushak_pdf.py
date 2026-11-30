@@ -411,6 +411,23 @@ class OfficialMushakPdf(models.AbstractModel):
                     'used_qty': 0.0,
                 })
 
+        # A paid POS receipt may not create an account.move.  Include these
+        # non-invoiced receipts once so the Mushak 6.2 sales book and return
+        # reconcile with the POS closeout without double counting invoiced POS.
+        for order in wizard._pos_orders(ledger_start, date_to):
+            for line in order.lines.filtered('product_id'):
+                vat, sd = order._vat_pos_tax_components(line)
+                events.append({
+                    'kind': 'sale', 'date': fields.Date.to_date(order.date_order),
+                    'product': line.product_id, 'document': order.vat_mushak_number or order.name,
+                    'document_date': fields.Date.to_date(order.date_order),
+                    'partner': order.partner_id.name, 'address': order.partner_id.contact_address or '',
+                    'supplier_tax_id': order.partner_id.vat_bin or order.partner_id.vat_nid or '',
+                    'description': line.product_id.display_name,
+                    'quantity': line.qty, 'value': line.price_subtotal, 'sd': sd, 'vat': vat,
+                    'production_qty': 0.0, 'production_value': 0.0,
+                })
+
         # Record actual consumed raw materials in columns 17--18.  Purchase
         # columns are deliberately blank on these production-usage rows.
         production_domain = [

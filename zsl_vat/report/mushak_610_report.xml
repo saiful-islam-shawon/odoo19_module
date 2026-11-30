@@ -110,15 +110,7 @@
                                 margin-top: 10px;
                                 margin-bottom: 16px;
                                 text-align: left;
-                                line-height: 1.5;
-                            }
-                            .mushak-610-dotted-field {
-                                display: inline-block;
-                                border-bottom: 1px dotted #000;
-                                padding: 0 6px 1px 6px;
-                                line-height: 1.25;
-                                text-align: center;
-                                vertical-align: baseline;
+                                line-height: 1.4;
                             }
                             .mushak-610-sec-title {
                                 font-size: 11.5pt;
@@ -134,19 +126,14 @@
                                 table-layout: fixed;
                                 margin-bottom: 14px;
                             }
-                            .mushak-610-table tr {
-                                page-break-inside: avoid;
-                                break-inside: avoid;
-                            }
                             .mushak-610-table th, .mushak-610-table td {
                                 border: 1px solid #000;
                                 padding: 5px 3px;
                                 text-align: center;
                                 vertical-align: middle;
                                 word-wrap: break-word;
-                                overflow-wrap: break-word;
                                 font-size: 9pt;
-                                line-height: 1.25;
+                                line-height: 1.2;
                             }
                             .mushak-610-table th {
                                 font-weight: bold;
@@ -162,13 +149,10 @@
                             .mushak-610-data-row td {
                                 height: 26px;
                                 /* One fixed, readable standard for every table value. */
-                                font-size: 9pt !important;
+                                font-size: 9.5pt !important;
                                 font-weight: normal;
                                 line-height: 1.25;
                                 color: #000;
-                            }
-                            .mushak-610-nowrap {
-                                white-space: nowrap;
                             }
                             .mushak-610-sign-block {
                                 margin-top: 18px;
@@ -205,100 +189,114 @@
                             <div class="mushak-610-title-2">[বিধি ৪২ এর উপ-বিধি (১) দ্রষ্টব্য]</div>
                         </div>
 
-                        <t t-set="data" t-value="o._mushak_610_data()"/>
-                        <t t-set="sections" t-value="[
-                            {
-                                'title': 'অংশ-ক : ক্রয় হিসাব তথ্য',
-                                'group_label': 'ক্রয়',
-                                'party': 'বিক্রেতার',
-                                'rows': data['purchases'],
-                            },
-                            {
-                                'title': 'অংশ-খ : বিক্রয় হিসাব তথ্য',
-                                'group_label': 'বিক্রয়',
-                                'party': 'ক্রেতার',
-                                'rows': data['sales'],
-                            },
-                        ]"/>
-
                         <!-- Metadata Line -->
                         <div class="mushak-610-meta-line mushak-610-outside-value">
-                            <span>নিবন্ধিত/তালিকাভুক্ত ব্যক্তির নাম : </span>
-                            <span class="mushak-610-dotted-field" style="min-width: 195px;"><t t-esc="data['company_name'] or '--'"/></span>
-                            <span style="margin-left: 10px;">বিআইএন : </span>
-                            <span class="mushak-610-dotted-field" style="min-width: 125px;"><t t-esc="data['company_bin'] or '--'"/></span>
+                            নিবন্ধিত/তালিকাভুক্ত ব্যক্তির নাম : ............................ বিআইএন :.................................
                         </div>
 
-                        <!-- Section Tables (অংশ-ক ও অংশ-খ) -->
-                        <t t-foreach="sections" t-as="sec">
-                            <div class="mushak-610-sec-title" t-esc="sec['title']"/>
-                            <table class="mushak-610-table">
-                                <colgroup>
-                                    <col style="width: 6.5%;"/>
-                                    <col style="width: 17.0%;"/>
-                                    <col style="width: 12.0%;"/>
-                                    <col style="width: 17.5%;"/>
-                                    <col style="width: 13.5%;"/>
-                                    <col style="width: 16.5%;"/>
-                                    <col style="width: 17.0%;"/>
-                                </colgroup>
-                                <thead>
-                                    <tr>
-                                        <th rowspan="2" style="vertical-align: middle;">ক্রমিক<br/>নং</th>
-                                        <th colspan="6" t-esc="sec['group_label']"/>
-                                    </tr>
-                                    <tr>
-                                        <th>চালানপত্র নং</th>
-                                        <th>ইস্যুর<br/>তারিখ</th>
-                                        <th>মূল্য</th>
-                                        <th><t t-esc="sec['party']"/><br/>নাম</th>
-                                        <th><t t-esc="sec['party']"/><br/>ঠিকানা</th>
-                                        <th><t t-esc="sec['party']"/> বিআইএন/<br/>জাতীয় পরিচয়পত্র<br/>নং*</th>
-                                    </tr>
-                                    <tr class="mushak-610-num-row">
-                                        <th>(১)</th>
-                                        <th>(২)</th>
-                                        <th>(৩)</th>
-                                        <th>(৪)</th>
-                                        <th>(৫)</th>
-                                        <th>(৬)</th>
-                                        <th>(৭)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <t t-if="sec['rows']">
-                                        <t t-foreach="sec['rows']" t-as="row">
-                                            <tr class="mushak-610-data-row">
-                                                <td t-esc="row['serial'] or '--'"/>
-                                                <td t-esc="row['challan_no'] or '--'"/>
-                                                <td class="mushak-610-nowrap" t-esc="row['issue_date'] or '--'"/>
-                                                <td class="mushak-610-nowrap" t-esc="'{:,.2f}'.format(row.get('amount') or 0.0)"/>
-                                                <td t-esc="row['partner_name'] or '--'"/>
-                                                <td t-esc="row['partner_address'] or '--'"/>
-                                                <td t-esc="row['partner_bin'] or '--'"/>
-                                            </tr>
-                                        </t>
-                                    </t>
-                                    <t t-else="">
-                                        <tr class="mushak-610-data-row">
-                                            <td>--</td>
-                                            <td>--</td>
-                                            <td>--</td>
-                                            <td>0.00</td>
-                                            <td>--</td>
-                                            <td>--</td>
-                                            <td>--</td>
-                                        </tr>
-                                    </t>
-                                </tbody>
-                            </table>
-                        </t>
+                        <!-- Section 1: Purchase Table (অংশ-ক : ক্রয় হিসাব তথ্য) -->
+                        <div class="mushak-610-sec-title">অংশ-ক : ক্রয় হিসাব তথ্য</div>
+                        <table class="mushak-610-table">
+                            <colgroup>
+                                <col style="width: 11.39%;"/>
+                                <col style="width: 16.32%;"/>
+                                <col style="width: 13.25%;"/>
+                                <col style="width: 8.66%;"/>
+                                <col style="width: 14.17%;"/>
+                                <col style="width: 14.21%;"/>
+                                <col style="width: 22.00%;"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="vertical-align: middle;">ক্রমিক<br/>নং</th>
+                                    <th colspan="6">ক্রয়</th>
+                                </tr>
+                                <tr>
+                                    <th>চালানপত্র নং</th>
+                                    <th>ইস্যুর<br/>তারিখ</th>
+                                    <th>মূল্য</th>
+                                    <th>বিক্রেতার<br/>নাম</th>
+                                    <th>বিক্রেতার<br/>ঠিকানা</th>
+                                    <th>বিক্রেতার বিআইএন/<br/>জাতীয় পরিচয়পত্র<br/>নং*</th>
+                                </tr>
+                                <tr class="mushak-610-num-row">
+                                    <th>(১)</th>
+                                    <th>(২)</th>
+                                    <th>(৩)</th>
+                                    <th>(৪)</th>
+                                    <th>(৫)</th>
+                                    <th>(৬)</th>
+                                    <th>(৭)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Single clean statutory presentation blank row -->
+                                <tr class="mushak-610-data-row">
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 2: Sales Table (অংশ-খ : বিক্রয় হিসাব তথ্য) -->
+                        <div class="mushak-610-sec-title">অংশ-খ : বিক্রয় হিসাব তথ্য</div>
+                        <table class="mushak-610-table">
+                            <colgroup>
+                                <col style="width: 9.53%;"/>
+                                <col style="width: 16.54%;"/>
+                                <col style="width: 14.58%;"/>
+                                <col style="width: 12.38%;"/>
+                                <col style="width: 12.31%;"/>
+                                <col style="width: 14.94%;"/>
+                                <col style="width: 19.72%;"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="vertical-align: middle;">ক্রমিক<br/>নং</th>
+                                    <th colspan="6">বিক্রয়</th>
+                                </tr>
+                                <tr>
+                                    <th>চালানপত্র নং</th>
+                                    <th>ইস্যুর তারিখ</th>
+                                    <th>মূল্য</th>
+                                    <th>ক্রেতার<br/>নাম</th>
+                                    <th>ক্রেতার<br/>ঠিকানা</th>
+                                    <th>ক্রেতার<br/>বিআইএন/জাতীয়<br/>পরিচয়পত্র নং*</th>
+                                </tr>
+                                <tr class="mushak-610-num-row">
+                                    <th>(১)</th>
+                                    <th>(২)</th>
+                                    <th>(৩)</th>
+                                    <th>(৪)</th>
+                                    <th>(৫)</th>
+                                    <th>(৬)</th>
+                                    <th>(৭)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Single clean statutory presentation blank row -->
+                                <tr class="mushak-610-data-row">
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                    <td>&#160;</td>
+                                </tr>
+                            </tbody>
+                        </table>
 
                         <!-- Signature Block -->
                         <div class="mushak-610-sign-block mushak-610-outside-value">
-                            <div class="mushak-610-sign-item">দায়িত্বপ্রাপ্ত ব্যক্তির স্বাক্ষর : <span class="mushak-610-dotted-field" style="min-width: 185px;">&#160;</span></div>
-                            <div class="mushak-610-sign-item" style="margin-top: 10px;">নাম : <span class="mushak-610-dotted-field" style="min-width: 185px;"><t t-esc="data['signatory_name'] or '--'"/></span></div>
-                            <div class="mushak-610-sign-item" style="margin-top: 10px;">তারিখঃ <span class="mushak-610-dotted-field" style="min-width: 120px;"><t t-esc="data['print_date'] or '--'"/></span></div>
+                            <div class="mushak-610-sign-item">দায়িত্বপ্রাপ্ত ব্যক্তির স্বাক্ষর :</div>
+                            <div class="mushak-610-sign-item" style="margin-top: 10px;">নাম :</div>
+                            <div class="mushak-610-sign-item" style="margin-top: 10px;">তারিখঃ</div>
                         </div>
 
                         <!-- Statutory Footnote -->

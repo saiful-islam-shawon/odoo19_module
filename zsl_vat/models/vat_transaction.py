@@ -294,6 +294,19 @@ class VatReturn(models.Model):
             domain.append(('vat_unit_id', '=', self.unit_id.id))
         return self.env['account.move'].search(domain)
 
+    def _period_pos_orders(self):
+        self.ensure_one()
+        domain = [
+            ('company_id', '=', self.company_id.id),
+            ('state', 'in', ('paid', 'done', 'invoiced')),
+            ('date_order', '>=', self.period_id.date_start),
+            ('date_order', '<', fields.Datetime.to_datetime(self.period_id.date_end) + relativedelta(days=1)),
+            ('vat_invoice_id', '=', False),
+        ]
+        if self.unit_id:
+            domain.append(('vat_unit_id', '=', self.unit_id.id))
+        return self.env['pos.order'].search(domain)
+
     def action_generate(self):
         for record in self:
             if record.state not in ('draft', 'review'):
@@ -303,6 +316,14 @@ class VatReturn(models.Model):
             values = []
             for move in moves:
                 values.append((0, 0, {'move_id': move.id, 'document_date': move.invoice_date, 'partner_id': move.partner_id.id, 'base_amount': move.vat_taxable_amount, 'output_vat': move.vat_output_amount, 'input_vat': move.vat_input_amount, 'sd_amount': move.vat_sd_amount, 'reverse_charge_vat': move.vat_reverse_charge_amount, 'supply_type': move.vat_supply_type, 'mushak_number': move.vat_mushak_number}))
+            pos_orders = record._period_pos_orders()
+            for order in pos_orders:
+                values.append((0, 0, {
+                    'pos_order_id': order.id, 'document_date': fields.Date.to_date(order.date_order),
+                    'partner_id': order.partner_id.id, 'base_amount': order.vat_taxable_amount,
+                    'output_vat': order.vat_output_amount, 'sd_amount': order.vat_sd_amount,
+                    'supply_type': 'taxable', 'mushak_number': order.vat_mushak_number,
+                }))
             scheduled_credits = self.env['vat.capital.credit.schedule.line'].search([
                 ('schedule_id.company_id', '=', record.company_id.id),
                 ('schedule_id.unit_id', '=', record.unit_id.id), ('state', '=', 'pending'),
@@ -318,7 +339,7 @@ class VatReturn(models.Model):
                 }))
             record.write({'line_ids': values})
             record._compute_late_charges()
-            record.message_post(body=_('Return regenerated from %s posted documents.') % len(moves))
+            record.message_post(body=_('Return regenerated from %s posted documents and %s non-invoiced POS receipts.') % (len(moves), len(pos_orders)))
 
     def _compute_late_charges(self):
         for record in self:
@@ -506,7 +527,8 @@ class VatReturnLine(models.Model):
     _order = 'document_date, id'
 
     return_id = fields.Many2one('vat.return', required=True, ondelete='cascade')
-    move_id = fields.Many2one('account.move', required=True, ondelete='restrict')
+    move_id = fields.Many2one('account.move', ondelete='restrict')
+    pos_order_id = fields.Many2one('pos.order', string='POS Receipt', ondelete='restrict')
     document_date = fields.Date()
     partner_id = fields.Many2one('res.partner')
     mushak_number = fields.Char()
@@ -518,6 +540,12 @@ class VatReturnLine(models.Model):
     reverse_charge_vat = fields.Monetary(currency_field='currency_id')
     capital_credit_line_id = fields.Many2one('vat.capital.credit.schedule.line', readonly=True, ondelete='restrict')
     currency_id = fields.Many2one(related='return_id.currency_id')
+
+    @api.constrains('move_id', 'pos_order_id')
+    def _check_source_document(self):
+        for line in self:
+            if bool(line.move_id) == bool(line.pos_order_id):
+                raise ValidationError(_('A VAT return line must reference exactly one invoice/bill or POS receipt.'))
 
     @api.model_create_multi
     def create(self, vals_list):

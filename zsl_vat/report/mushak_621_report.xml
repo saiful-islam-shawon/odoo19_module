@@ -328,12 +328,9 @@
                             </thead>
                             <tbody>
                                 <t t-if="product_group['rows']" t-foreach="product_group['rows']" t-as="row">
-                                    <t t-set="col_2_date" t-value="row.get('opening_effective_date') if row_index == 0 else row.get('date')"/>
-                                    <t t-set="purchase_date" t-value="row.get('purchase_date')"/>
-                                    <t t-set="sale_date" t-value="row.get('sale_date')"/>
                                     <tr class="mushak-621-data-row">
                                         <td t-esc="row_index + 1"/>
-                                        <td t-esc="col_2_date.strftime('%d-%m-%Y') if col_2_date else '--'"/>
+                                        <td t-esc="(row.get('opening_effective_date') if row_index == 0 else row.get('date')) or '--'"/>
                                         <td t-esc="'%.2f' % (row.get('opening_qty') or 0.0)"/>
                                         <td t-esc="'%.2f' % (row.get('opening_value') or 0.0)"/>
                                         <td t-esc="'%.2f' % (row.get('purchase_qty') or 0.0)"/>
@@ -344,7 +341,7 @@
                                         <td t-esc="row.get('seller', {}).get('address') or '--'"/>
                                         <td t-esc="row.get('seller', {}).get('identifier') or '--'"/>
                                         <td t-esc="row.get('purchase_reference') or '--'"/>
-                                        <td t-esc="purchase_date.strftime('%d-%m-%Y') if purchase_date else '--'"/>
+                                        <td t-esc="row.get('purchase_date') or '--'"/>
                                         <td t-esc="row.get('description') or '--'"/>
                                         <td t-esc="'%.2f' % (row.get('sale_qty') or 0.0)"/>
                                         <td t-esc="'%.2f' % (row.get('sale_value') or 0.0)"/>
@@ -354,7 +351,7 @@
                                         <td t-esc="row.get('buyer', {}).get('address') or '--'"/>
                                         <td t-esc="row.get('buyer', {}).get('identifier') or '--'"/>
                                         <td t-esc="row.get('sale_reference') or '--'"/>
-                                        <td t-esc="sale_date.strftime('%d-%m-%Y') if sale_date else '--'"/>
+                                        <td t-esc="row.get('sale_date') or '--'"/>
                                         <td t-esc="'%.2f' % (row.get('closing_qty') or 0.0)"/>
                                         <td t-esc="'%.2f' % (row.get('closing_value') or 0.0)"/>
                                         <td t-esc="row.get('remarks') or '--'"/>
