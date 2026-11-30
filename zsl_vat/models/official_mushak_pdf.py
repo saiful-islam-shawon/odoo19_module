@@ -878,8 +878,8 @@ class OfficialMushakPdf(models.AbstractModel):
                 # company fields inside their dotted blanks, then use the
                 # actual centre of each printed column (rather than sharing
                 # the purchase grid coordinates with the sales grid).
-                write(company.vat_legal_name or company.name, 260, 655, 80, 6.2)
-                write(company.vat_bin or '', 382, 655, 100, 6.2)
+                write(company.vat_legal_name or company.name, 260, 655, 80, 7)
+                write(company.vat_bin or '', 382, 655, 100, 7)
 
                 # (centre x, available width) — purchase columns (1) to (7)
                 purchase_cells = [
@@ -892,11 +892,15 @@ class OfficialMushakPdf(models.AbstractModel):
                     (348, 47), (404, 59), (476, 78),
                 ]
                 for value, (x, cell_width) in zip(fields_for(purchase, index), purchase_cells):
-                    write(value, x, 518, cell_width - 3, 4.5, 'center')
+                    write(value, x, 518, cell_width - 3, 5.8, 'center')
                 for value, (x, cell_width) in zip(fields_for(sale, index), sales_cells):
-                    write(value, x, 390, cell_width - 3, 4.5, 'center')
-                write(getattr(company, 'vat_authorised_person_name', '') or '', 165, 285, 210, 6)
-                write(fields.Date.context_today(wizard), 165, 231, 90, 6)
+                    write(value, x, 390, cell_width - 3, 5.8, 'center')
+
+                # The official form has separate lines for signature, name
+                # and date.  Only the authorised signatory name and print
+                # date are stored in Odoo; signature stays blank for signing.
+                write(getattr(company, 'vat_authorised_person_name', '') or '', 145, 330, 210, 7)
+                write(fields.Date.context_today(wizard), 145, 305, 90, 7)
 
             writer.add_page(self._overlay_page(page, paint))
         output = BytesIO()

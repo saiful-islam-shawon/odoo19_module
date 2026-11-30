@@ -26,10 +26,6 @@
               <field name="vat_invoice_id" readonly="state == 'done'"/>
               <field name="vat_tax_document_id" readonly="state == 'done'" invisible="vat_challan_type != 'transfer'"/>
               <field name="vat_delivery_trip_no" readonly="state == 'done'"/>
-              <field name="vat_delivery_confirmed" readonly="1"/>
-              <field name="vat_delivery_confirmation_date" readonly="1"/>
-              <field name="vat_delivery_receiver" readonly="not vat_delivery_confirmed"/>
-              <field name="vat_delivery_evidence_id" readonly="not vat_delivery_confirmed"/>
               <field name="vat_remarks"/>
               <field name="vat_adjustment_reason" placeholder="Required for damage, destruction or shortage adjustment"/>
             </group>

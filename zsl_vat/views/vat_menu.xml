@@ -47,8 +47,18 @@
   <record id="action_vat_print_high_value_book" model="ir.actions.act_window">
     <field name="name">Mushak 6.10 High-value Transactions</field><field name="res_model">vat.book.wizard</field><field name="view_mode">form</field><field name="target">new</field><field name="context">{'default_book_type': 'high_value'}</field>
   </record>
+  <record id="action_vat_print_stock_register" model="ir.actions.act_window">
+    <field name="name">Mushak 6.2.1 Stock Register</field><field name="res_model">vat.book.wizard</field><field name="view_mode">form</field><field name="target">new</field><field name="context">{'default_book_type': 'stock_register'}</field>
+  </record>
+  <record id="action_vat_print_transfer_challan" model="ir.actions.act_window">
+    <field name="name">Mushak 6.5 Transfer Challan</field><field name="res_model">vat.book.wizard</field><field name="view_mode">form</field><field name="target">new</field><field name="context">{'default_book_type': 'transfer'}</field>
+  </record>
   <record id="action_vat_print_out_invoice" model="ir.actions.act_window">
-    <field name="name">Mushak 6.3 Tax Invoices</field><field name="res_model">account.move</field><field name="view_mode">list,form</field><field name="domain">[('move_type', '=', 'out_invoice'), ('state', '=', 'posted')]</field>
+    <field name="name">Mushak 6.3 Tax Invoice</field>
+    <field name="res_model">vat.book.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="context">{'default_book_type': 'invoice'}</field>
   </record>
   <record id="action_vat_print_credit_note" model="ir.actions.act_window">
     <field name="name">Mushak 6.7 Credit Notes</field><field name="res_model">account.move</field><field name="view_mode">list,form</field><field name="domain">[('move_type', '=', 'out_refund'), ('state', '=', 'posted')]</field>
@@ -118,8 +128,9 @@
   <menuitem id="menu_vat_timesheet_billing" name="Timesheet / Project Billing" parent="menu_vat_sales" action="action_vat_timesheet_billing" sequence="60"/>
   <menuitem id="menu_vat_production" name="Production" parent="menu_zsl_vat_root" sequence="70"/>
   <menuitem id="menu_vat_production_orders" name="Production Order List" parent="menu_vat_production" action="mrp.mrp_production_action" sequence="10"/>
-  <menuitem id="menu_vat_coefficient" name="Input-Output Coefficients (4.3)" parent="menu_vat_production" action="action_vat_io_coefficient" sequence="20"/>
-  <menuitem id="menu_vat_production_valuation" name="Production Valuation &amp; Wastage" parent="menu_vat_production" action="action_vat_production_valuation" sequence="30"/>
+  <menuitem id="menu_vat_bills_of_materials" name="Bills of Materials" parent="menu_vat_production" action="mrp.mrp_bom_form_action" sequence="20"/>
+  <menuitem id="menu_vat_coefficient" name="Input-Output Coefficients (4.3)" parent="menu_vat_production" action="action_vat_io_coefficient" sequence="30"/>
+  <menuitem id="menu_vat_production_valuation" name="Production Valuation &amp; Wastage" parent="menu_vat_production" action="action_vat_production_valuation" sequence="40"/>
   <menuitem id="menu_vat_parties" name="Parties" parent="menu_zsl_vat_root" sequence="80"/>
   <menuitem id="menu_vat_customers" name="Customer List" parent="menu_vat_parties" action="action_vat_customers" sequence="10"/>
   <menuitem id="menu_vat_suppliers" name="Vendor List" parent="menu_vat_parties" action="action_vat_suppliers" sequence="20"/>
@@ -143,10 +154,10 @@
   <menuitem id="menu_vat_print_45" name="Mushak 4.5 — Stock Adjustment" parent="menu_vat_print" action="action_mushak_45_stock_adjustment" sequence="36"/>
   <menuitem id="menu_vat_print_61" name="Mushak 6.1 — Purchase Book" parent="menu_vat_print" action="action_vat_print_purchase_book" sequence="40"/>
   <menuitem id="menu_vat_print_62" name="Mushak 6.2 — Sales Book" parent="menu_vat_print" action="action_vat_print_sales_book" sequence="50"/>
-  <menuitem id="menu_vat_print_621" name="Mushak 6.2.1 — Stock Register" parent="menu_vat_print" action="action_vat_stock_register" sequence="60"/>
+  <menuitem id="menu_vat_print_621" name="Mushak 6.2.1 — Stock Register" parent="menu_vat_print" action="action_vat_print_stock_register" sequence="60"/>
   <menuitem id="menu_vat_print_63" name="Mushak 6.3 — Tax Invoice" parent="menu_vat_print" action="action_vat_print_out_invoice" sequence="70"/>
   <menuitem id="menu_vat_print_64" name="Mushak 6.4 — Contract Manufacturing Challan" parent="menu_vat_print" action="action_vat_print_contract_challan" sequence="80"/>
-  <menuitem id="menu_vat_print_65" name="Mushak 6.5 — Transfer Challan" parent="menu_vat_print" action="stock.action_picking_tree_internal" sequence="90"/>
+  <menuitem id="menu_vat_print_65" name="Mushak 6.5 — Transfer Challan" parent="menu_vat_print" action="action_vat_print_transfer_challan" sequence="90"/>
   <menuitem id="menu_vat_print_66" name="Mushak 6.6 — VDS Certificate" parent="menu_vat_print" action="action_vds_certificate" sequence="100"/>
   <menuitem id="menu_vat_print_67" name="Mushak 6.7 — Credit Note" parent="menu_vat_print" action="action_vat_print_credit_note" sequence="110"/>
   <menuitem id="menu_vat_print_68" name="Mushak 6.8 — Debit Note" parent="menu_vat_print" action="action_vat_print_debit_note" sequence="120"/>

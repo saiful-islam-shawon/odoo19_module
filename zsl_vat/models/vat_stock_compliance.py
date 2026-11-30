@@ -332,21 +332,26 @@ class VatStockRegister(models.Model):
             return sd, vat
 
         def vendor_challan_values(move):
-            """Return (challan_no, challan_date) from linked non-cancelled vendor bill."""
+            """Return the supplier challan details from the linked vendor bill."""
             po_line = move.purchase_line_id
             if not po_line:
                 return '', False
             bills = po_line.invoice_lines.mapped('move_id').filtered(
-                lambda m: m.move_type in ('in_invoice', 'in_refund') and m.state != 'cancel'
+                lambda bill: bill.move_type in ('in_invoice', 'in_refund')
+                and bill.state != 'cancel'
             )
             if not bills:
                 bills = po_line.order_id.invoice_ids.filtered(
-                    lambda m: m.move_type in ('in_invoice', 'in_refund') and m.state != 'cancel'
+                    lambda bill: bill.move_type in ('in_invoice', 'in_refund')
+                    and bill.state != 'cancel'
                 )
             if not bills:
                 return '', False
             bill = bills.sorted(
-                key=lambda m: (bool(m.vat_supplier_document_number or m.vat_supplier_document_date), m.id),
+                key=lambda item: (
+                    bool(item.vat_supplier_document_number or item.vat_supplier_document_date),
+                    item.id,
+                ),
                 reverse=True,
             )[:1]
             return (
@@ -456,6 +461,23 @@ class VatStockRegister(models.Model):
                 rows.append(row)
                 serial += 1
         return rows
+
+    def _mushak_621_grouped_rows(self):
+        """Return 6.2.1 rows grouped by product, preserving print order.
+
+        The official form is printed separately for each product.  Grouping in
+        Python keeps the QWeb template simple and avoids relying on unsafe
+        expression helpers while rendering the statutory PDF.
+        """
+        self.ensure_one()
+        groups = {}
+        for row in self._mushak_621_rows():
+            description = (row.get('description') or '').strip()
+            groups.setdefault(description, []).append(row)
+        return [
+            {'description': description, 'rows': rows}
+            for description, rows in groups.items()
+        ] or [{'description': '', 'rows': []}]
 
 
 class VatStockRegisterLine(models.Model):

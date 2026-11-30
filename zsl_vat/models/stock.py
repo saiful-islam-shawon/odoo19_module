@@ -6,8 +6,8 @@ from .mushak_report import mushak_report_action
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
-    vat_unit_id = fields.Many2one('vat.unit', string='VAT Unit', domain="[('company_id', '=', company_id)]")
-    vat_receiving_unit_id = fields.Many2one('vat.unit', string='Receiving VAT Unit', domain="[('company_id', '=', company_id)]")
+    vat_unit_id = fields.Many2one('vat.unit', string='Sending Unit', domain="[('company_id', '=', company_id)]")
+    vat_receiving_unit_id = fields.Many2one('vat.unit', string='Receiving Unit', domain="[('company_id', '=', company_id)]")
     vat_invoice_id = fields.Many2one('account.move', string='Related VAT Invoice', domain="[('company_id', '=', company_id), ('move_type', '=', 'out_invoice'), ('state', '=', 'posted')]")
     vat_tax_document_id = fields.Many2one('account.move', string='Inter-unit Tax Document', domain="[('company_id', '=', company_id), ('state', '=', 'posted')]")
     vat_delivery_trip_no = fields.Integer(string='Delivery Trip No.', default=1)
