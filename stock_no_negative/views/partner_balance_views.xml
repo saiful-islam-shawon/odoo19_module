@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- 1. Sales Order / Quotation: below Payment Terms -->
+    <record id="view_order_form_partner_balance" model="ir.ui.view">
+        <field name="name">stock_no_negative.sale.order.form.partner.balance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="partner_balance_currency_id" invisible="1" />
+                <field
+                    name="partner_balance"
+                    invisible="not partner_id"
+                    readonly="1"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. RFQ / Purchase Order: below Vendor Reference -->
+    <record id="purchase_order_form_partner_balance" model="ir.ui.view">
+        <field name="name">stock_no_negative.purchase.order.form.partner.balance</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="partner_balance_currency_id" invisible="1" />
+                <field
+                    name="partner_balance"
+                    invisible="not partner_id"
+                    readonly="1"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3 & 5. Customer Invoice (after Customer) and Vendor Bill (below Auto-Complete) -->
+    <record id="view_move_form_partner_balance" model="ir.ui.view">
+        <field name="name">stock_no_negative.account.move.form.partner.balance</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//group[@id='header_left_group']//field[@name='partner_id']/parent::div"
+                position="after"
+            >
+                <field name="partner_balance_currency_id" invisible="1" />
+                <field
+                    name="partner_balance"
+                    invisible="not partner_id or move_type != 'out_invoice'"
+                    readonly="1"
+                />
+            </xpath>
+            <xpath expr="//group[@id='header_left_group']" position="inside">
+                <field
+                    name="partner_balance"
+                    invisible="not partner_id or move_type != 'in_invoice'"
+                    readonly="1"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 4 & 6. Customer Payment (below Company Bank Account) and Vendor Payment (below Vendor Bank Account) -->
+    <record id="view_account_payment_form_partner_balance" model="ir.ui.view">
+        <field name="name">stock_no_negative.account.payment.form.partner.balance</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group2']" position="inside">
+                <field name="partner_balance_currency_id" invisible="1" />
+                <field
+                    name="partner_balance"
+                    invisible="not partner_id or not ((partner_type == 'customer' and payment_type == 'inbound') or (partner_type == 'supplier' and payment_type == 'outbound'))"
+                    readonly="1"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
+
