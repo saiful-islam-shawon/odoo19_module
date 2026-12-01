@@ -150,3 +150,108 @@ class TestVatWorkflows(TransactionCase):
             vat_return.write({'opening_balance': 50})
         with self.assertRaises(UserError):
             vat_return.unlink()
+
+    def test_vendor_bill_total_duty_matches_hs_tariffs(self):
+        expense_account = self.env['account.account'].search([
+            ('company_ids', 'in', self.company.id), ('account_type', '=', 'expense'),
+        ], limit=1)
+        self.assertTrue(expense_account, 'The test company needs an expense account.')
+        vendor = self.env['res.partner'].create({
+            'name': 'Duty Test Vendor', 'vat_bin': '1234567890123',
+        })
+        challan_doc = self.env['ir.attachment'].create({
+            'name': 'test_challan.pdf', 'raw': b'%PDF-1.4\n', 'mimetype': 'application/pdf',
+        })
+        hs_code = self.env['zencore.hs.code'].create({
+            'hscode': '9403.60.00',
+            'tariff_description': 'Test duty item',
+            'cd': 0.06, 'rd': 0.08, 'sd': 0.10, 'vat': 0.15, 'ait': 0.05, 'at': 0.02,
+        })
+        duty_product = self.env['product.product'].create({
+            'name': 'Duty Test Chair', 'type': 'consu', 'hs_code_id': hs_code.id,
+        })
+        po = self.env['purchase.order'].create({
+            'partner_id': vendor.id,
+            'order_line': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'product_qty': 1.0,
+                'price_unit': 2000.0,
+            })],
+        })
+        self.assertAlmostEqual(po.total_duty, 920.0, places=2)
+
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': vendor.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'vat_supplier_document_number': 'CH-DUTY-001',
+            'vat_supplier_document_date': date(2026, 1, 15),
+            'vat_supplier_document_id': challan_doc.id,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'quantity': 1.0,
+                'price_unit': 2000.0,
+                'account_id': expense_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(bill.total_duty, po.total_duty, places=2)
+        self.assertAlmostEqual(bill.amount_total, 2000.0, places=2)
+        bill.action_post()
+        self.assertAlmostEqual(bill.total_duty, po.total_duty, places=2)
+        self.assertAlmostEqual(bill.amount_residual, 2000.0, places=2)
+
+        zero_bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': vendor.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': self.service.id,
+                'name': self.service.name,
+                'quantity': 1.0,
+                'price_unit': 500.0,
+                'account_id': expense_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(zero_bill.total_duty, 0.0, places=2)
+
+        refund = self.env['account.move'].create({
+            'move_type': 'in_refund',
+            'partner_id': vendor.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'quantity': 1.0,
+                'price_unit': 2000.0,
+                'account_id': expense_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(refund.total_duty, 920.0, places=2)
+
+        income_account = self.env['account.account'].search([
+            ('company_ids', 'in', self.company.id), ('account_type', '=', 'income'),
+        ], limit=1)
+        self.assertTrue(income_account, 'The test company needs an income account.')
+        customer_inv = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': vendor.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'quantity': 1.0,
+                'price_unit': 2000.0,
+                'account_id': income_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(customer_inv.total_duty, 0.0, places=2)

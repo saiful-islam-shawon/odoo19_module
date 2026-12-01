@@ -38,6 +38,9 @@
             <group>
               <field name="company_id"/>
               <field name="applicant_type"/>
+              <field name="ownership_type"/>
+              <field name="ownership_other" invisible="ownership_type != 'other'"/>
+              <field name="is_withholding_entity"/>
               <field name="registration_type"/>
               <field name="legal_name"/>
               <field name="trade_name"/>
@@ -46,8 +49,14 @@
             </group>
             <group>
               <field name="trade_license_no"/>
+              <field name="trade_license_issue_date"/>
               <field name="rjsc_no" invisible="applicant_type not in ('company', 'partnership')"/>
+              <field name="rjsc_issue_date" invisible="applicant_type not in ('company', 'partnership')"/>
               <field name="bida_no"/>
+              <field name="bida_issue_date"/>
+              <field name="company_name_variation"/>
+              <field name="equity_type"/>
+              <field name="local_share_percent" invisible="equity_type != 'joint_venture'"/>
               <field name="registration_date"/>
               <field name="vat_circle"/>
               <field name="vat_commissionerate"/>
@@ -60,19 +69,67 @@
                   <field name="registered_address"/>
                   <field name="contact_address"/>
                   <field name="phone"/>
+                  <field name="land_phone"/>
                   <field name="email"/>
+                  <field name="fax"/>
+                  <field name="website"/>
+                  <field name="district"/>
+                  <field name="police_station"/>
+                  <field name="post_code"/>
+                  <field name="registered_hq_address"/>
+                  <field name="foreign_hq_address"/>
                 </group>
                 <group>
                   <field name="business_nature"/>
                   <field name="business_classification"/>
+                  <field name="classification_line_ids">
+                    <list editable="bottom">
+                      <field name="sequence" widget="handle"/>
+                      <field name="commercial_description"/>
+                      <field name="code"/>
+                      <field name="code_description"/>
+                    </list>
+                  </field>
                   <field name="manufacturing_category" invisible="business_nature not in ('manufacturing', 'mixed')"/>
                   <field name="service_category" invisible="business_nature not in ('service', 'mixed')"/>
+                  <field name="manufacturing_activity_ids" widget="many2many_tags" invisible="business_nature not in ('manufacturing', 'mixed')"/>
+                  <field name="service_activity_ids" widget="many2many_tags" invisible="business_nature not in ('service', 'mixed')"/>
                   <field name="business_activity"/>
+                  <field name="imports"/>
+                  <field name="import_irc_no" invisible="not imports"/>
+                  <field name="import_irc_issue_date" invisible="not imports"/>
+                  <field name="exports"/>
+                  <field name="export_erc_no" invisible="not exports"/>
+                  <field name="export_erc_issue_date" invisible="not exports"/>
+                  <field name="other_business_activity"/>
                   <field name="business_operations"/>
+                  <field name="capital_asset_ids">
+                    <list editable="bottom">
+                      <field name="sequence" widget="handle"/>
+                      <field name="description"/><field name="quantity"/><field name="hs_code"/>
+                      <field name="value"/><field name="production_capacity"/><field name="physical_condition"/>
+                    </list>
+                  </field>
+                  <field name="input_output_line_ids">
+                    <list editable="bottom">
+                      <field name="sequence" widget="handle"/>
+                      <field name="output_description"/><field name="output_code"/><field name="selling_unit"/>
+                      <field name="input_description"/><field name="input_code"/><field name="input_quantity_per_unit"/>
+                    </list>
+                  </field>
                 </group>
               </group>
             </page>
             <page string="Bank, Turnover &amp; Workforce">
+              <field name="bank_account_ids">
+                <list editable="bottom">
+                  <field name="sequence" widget="handle"/>
+                  <field name="account_name"/>
+                  <field name="bank_name"/>
+                  <field name="account_number"/>
+                  <field name="branch"/>
+                </list>
+              </field>
               <group>
                 <group>
                   <field name="bank_name"/>
@@ -83,6 +140,8 @@
                   <field name="historical_turnover"/>
                   <field name="projected_turnover"/>
                   <field name="workforce_count"/>
+                  <field name="zero_rated_supply"/>
+                  <field name="exempt_supply"/>
                 </group>
               </group>
             </page>
@@ -95,7 +154,9 @@
                   <field name="name"/>
                   <field name="designation"/>
                   <field name="nid_or_passport"/>
+                  <field name="issuing_country"/>
                   <field name="tin"/>
+                  <field name="share_percent"/>
                   <field name="phone"/>
                   <field name="address"/>
                 </list>
@@ -109,6 +170,7 @@
                   <field name="nid_or_passport"/>
                   <field name="phone"/>
                   <field name="email"/>
+                  <field name="purpose"/>
                   <field name="authorisation_attachment_id"/>
                 </list>
               </field>
@@ -125,7 +187,10 @@
             <page string="Declaration">
               <group>
                 <field name="declaration_name"/>
+                <field name="declaration_designation"/>
+                <field name="declaration_address"/>
                 <field name="declaration_date"/>
+                <field name="declaration_signature" widget="image" filename="declaration_signature_filename"/>
                 <field name="approval_date" readonly="1"/>
                 <field name="approval_note" readonly="1"/>
               </group>

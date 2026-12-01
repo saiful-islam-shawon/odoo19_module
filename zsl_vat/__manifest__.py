@@ -19,6 +19,7 @@
         'data/ir_sequence_data.xml',
         'data/mail_activity_data.xml',
         'data/vat_business_type_data.xml',
+        'data/vat_registration_activity_data.xml',
         'data/ir_cron_data.xml',
         'views/vat_master_views.xml',
         'views/zencore_hs_vat_views.xml',

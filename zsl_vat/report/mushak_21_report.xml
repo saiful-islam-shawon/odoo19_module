@@ -242,9 +242,9 @@
                                 <tr>
                                     <td style="vertical-align: top; padding-top: 2px;">A1. Registration<br/>Category</td>
                                     <td style="text-align: right; padding-right: 8px; vertical-align: bottom;">New</td>
-                                    <td style="vertical-align: bottom;"><span class="chk-box chk-md">&#160;</span></td>
+                                    <td style="vertical-align: bottom;"><span class="chk-box chk-md"><t t-if="not o.previous_application_id">✓</t></span></td>
                                     <td style="text-align: right; padding-right: 8px; vertical-align: bottom;">Re-registration</td>
-                                    <td style="vertical-align: bottom;"><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td style="vertical-align: bottom;"><span class="chk-box chk-sm"><t t-if="o.previous_application_id">✓</t></span></td>
                                 </tr>
                                 <tr>
                                     <td colspan="3">&#160;</td>
@@ -272,40 +272,40 @@
                                 </colgroup>
                                 <tr style="height: 44px;">
                                     <td>(a) Proprietorship:</td>
-                                    <td><span class="chk-box chk-lg">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg"><t t-if="o.ownership_type == 'proprietorship'">✓</t></span></td>
                                     <td>(b)<br/>Partnership:</td>
-                                    <td><span class="chk-box chk-tall">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall"><t t-if="o.ownership_type == 'partnership'">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>(c) Private Limited</td>
-                                    <td><span class="chk-box chk-lg">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg"><t t-if="o.ownership_type == 'private_limited'">✓</t></span></td>
                                     <td>(d) Public<br/>Limited</td>
-                                    <td><span class="chk-box chk-tall">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall"><t t-if="o.ownership_type == 'public_limited'">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>(e) International<br/>Organization</td>
-                                    <td><span class="chk-box chk-lg">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg"><t t-if="o.ownership_type == 'international'">✓</t></span></td>
                                     <td>(f) Diplomatic<br/>Mission</td>
-                                    <td><span class="chk-box chk-tall">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall"><t t-if="o.ownership_type == 'diplomatic'">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>(g) Government</td>
-                                    <td><span class="chk-box chk-lg">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg"><t t-if="o.ownership_type == 'government'">✓</t></span></td>
                                     <td>(h) NGO</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="o.ownership_type == 'ngo'">✓</t></span></td>
                                 </tr>
                                 <tr>
                                     <td style="vertical-align: middle;">(i) Educational<br/>Inst.</td>
-                                    <td style="vertical-align: top;"><span class="chk-box" style="width: 32px; height: 38px;">&#160;</span></td>
+                                    <td style="vertical-align: top;"><span class="chk-box" style="width: 32px; height: 38px;"><t t-if="o.ownership_type == 'educational'">✓</t></span></td>
                                     <td style="vertical-align: middle;">(j) Other</td>
                                     <td style="vertical-align: top;">
                                         <table style="width: 100%; border-collapse: collapse; border: none;">
                                             <tr>
-                                                <td style="border: none; padding: 0; width: 22px; vertical-align: top;"><span class="chk-box" style="width: 20px; height: 42px;">&#160;</span></td>
+                                                <td style="border: none; padding: 0; width: 22px; vertical-align: top;"><span class="chk-box" style="width: 20px; height: 42px;"><t t-if="o.ownership_type == 'other'">✓</t></span></td>
                                                 <td style="border: none; padding: 0 0 0 8px; font-style: italic; text-align: center; font-size: 9pt; vertical-align: top;">[Please specify<br/>in the field<br/>below]</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="2" style="border: none; padding: 2px 0 0 0;"><div class="input-box" style="height: 18px;">&#160;</div></td>
+                                                <td colspan="2" style="border: none; padding: 2px 0 0 0;"><div class="input-box" style="height: 18px;"><span t-esc="o.ownership_other or ''"/></div></td>
                                             </tr>
                                         </table>
                                     </td>
@@ -327,9 +327,9 @@
                                 </colgroup>
                                 <tr>
                                     <td style="text-align: right; padding-right: 8px;">Yes</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="o.is_withholding_entity">✓</t></span></td>
                                     <td style="text-align: right; padding-right: 8px;">No</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="not o.is_withholding_entity">✓</t></span></td>
                                 </tr>
                             </table>
 
@@ -345,13 +345,13 @@
                                     <td>C1. Trade License<br/>No (if applicable)</td>
                                     <td><div class="input-box" style="height: 26px;"><span t-esc="o.trade_license_no or ''"/></div></td>
                                     <td style="text-align: right; padding-right: 8px;">Issue<br/>Date</td>
-                                    <td><div class="input-box" style="height: 28px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 28px;"><span t-esc="o.trade_license_issue_date or ''"/></div></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>C2. RJSC<br/>Incorporation<br/>number <i>(if any)</i></td>
                                     <td><div class="input-box" style="height: 30px;"><span t-esc="o.rjsc_no or ''"/></div></td>
                                     <td style="text-align: right; padding-right: 8px;">Issue<br/>Date</td>
-                                    <td><div class="input-box" style="height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 38px;"><span t-esc="o.rjsc_issue_date or ''"/></div></td>
                                 </tr>
                                 <tr style="height: 36px;">
                                     <td>C3. e-TIN <i>(if<br/>applicable)</i></td>
@@ -365,7 +365,7 @@
                                 </tr>
                                 <tr style="height: 48px;">
                                     <td>C5. Name of the<br/>Company<br/><i>(If different than in<br/>e-TIN)</i></td>
-                                    <td style="vertical-align: top; padding-top: 6px;"><div class="input-box" style="height: 22px;"><span t-esc="o.trade_name or ''"/></div></td>
+                                    <td style="vertical-align: top; padding-top: 6px;"><div class="input-box" style="height: 22px;"><span t-esc="o.company_name_variation or ''"/></div></td>
                                     <td colspan="2" style="padding-left: 16px; font-style: italic; vertical-align: top; padding-top: 8px;">(Where<br/>applicable)</td>
                                 </tr>
                                 <tr style="height: 40px;">
@@ -385,9 +385,9 @@
                                 </colgroup>
                                 <tr>
                                     <td style="text-align: right; padding-right: 8px;">VAT</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="o.registration_type == 'vat'">✓</t></span></td>
                                     <td style="text-align: right; padding-right: 8px;">Turnover Tax</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="o.registration_type == 'turnover'">✓</t></span></td>
                                 </tr>
                             </table>
 
@@ -403,13 +403,13 @@
                                 </colgroup>
                                 <tr>
                                     <td style="text-align: right; padding-right: 6px; vertical-align: bottom;">100% Local</td>
-                                    <td style="vertical-align: top;"><span class="chk-box chk-v-tall">&#160;</span></td>
+                                    <td style="vertical-align: top;"><span class="chk-box chk-v-tall"><t t-if="o.equity_type == 'local'">✓</t></span></td>
                                     <td style="text-align: center; vertical-align: middle; font-size: 8.5pt; line-height: 1.15;">100<br/>%<br/>Fore<br/>ign</td>
-                                    <td style="vertical-align: top;"><span class="chk-box chk-v-tall">&#160;</span></td>
+                                    <td style="vertical-align: top;"><span class="chk-box chk-v-tall"><t t-if="o.equity_type == 'foreign'">✓</t></span></td>
                                     <td style="text-align: right; padding-right: 4px; vertical-align: bottom; font-size: 9pt;">Joint Venture<br/>Local Share<br/>(%)</td>
                                     <td style="vertical-align: top;">
-                                        <div><span class="chk-box chk-v-tall-sm">&#160;</span></div>
-                                        <div class="input-box" style="height: 24px; width: 65px; margin-top: 2px;">&#160;</div>
+                                        <div><span class="chk-box chk-v-tall-sm"><t t-if="o.equity_type == 'joint_venture'">✓</t></span></div>
+                                        <div class="input-box" style="height: 24px; width: 65px; margin-top: 2px;"><span t-esc="o.local_share_percent if o.equity_type == 'joint_venture' else ''"/></div>
                                     </td>
                                 </tr>
                             </table>
@@ -423,9 +423,9 @@
                                 </colgroup>
                                 <tr>
                                     <td>C9. BIDA<br/>Registration<br/>Number <i>(if any)</i></td>
-                                    <td><div class="input-box" style="width: 115px; height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="width: 115px; height: 38px;"><span t-esc="o.bida_no or ''"/></div></td>
                                     <td style="text-align: right; padding-right: 8px;">Issue<br/>Date</td>
-                                    <td><div class="input-box" style="height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 38px;"><span t-esc="o.bida_issue_date or ''"/></div></td>
                                 </tr>
                             </table>
 
@@ -443,29 +443,29 @@
                                 <tr>
                                     <td style="vertical-align: top;">D1.<br/>Factory/Business<br/>Operations<br/>Address</td>
                                     <td style="vertical-align: top;">
-                                        <div class="input-box-xtall" style="height: 66px;"><span t-esc="o.registered_address or ''"/></div>
+                                        <div class="input-box-xtall" style="height: 66px;"><span t-esc="o.contact_address or ''"/></div>
                                     </td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr style="height: 30px;">
                                     <td>D2. District</td>
-                                    <td><div class="input-box" style="height: 18px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 18px;"><span t-esc="o.district or ''"/></div></td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr style="height: 30px;">
                                     <td>D3. Police Station</td>
-                                    <td><div class="input-box" style="height: 18px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 18px;"><span t-esc="o.police_station or ''"/></div></td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr style="height: 30px;">
                                     <td>D4. Post Code</td>
-                                    <td><div class="input-box" style="height: 18px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 18px;"><span t-esc="o.post_code or ''"/></div></td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr>
                                     <td style="vertical-align: top; padding-top: 6px;">D5. Land<br/>Telephone Number<br/>(if any)</td>
                                     <td style="vertical-align: top; padding-top: 6px;">
-                                        <div class="input-box" style="height: 32px;">&#160;</div>
+                                        <div class="input-box" style="height: 32px;"><span t-esc="o.land_phone or ''"/></div>
                                         <div style="font-size: 8.8pt; line-height: 1.15; margin-top: 2px;">(District<br/>code+phone<br/>number)</div>
                                     </td>
                                     <td>&#160;</td>
@@ -486,24 +486,24 @@
                                 <tr>
                                     <td style="vertical-align: top; padding-top: 6px;">D8. Fax Number (<br/>if any)</td>
                                     <td style="vertical-align: top; padding-top: 6px;">
-                                        <div class="input-box" style="height: 26px;">&#160;</div>
+                                        <div class="input-box" style="height: 26px;"><span t-esc="o.fax or ''"/></div>
                                         <div style="font-size: 8.8pt; line-height: 1.15; margin-top: 2px;">(District<br/>code+phone<br/>number)</div>
                                     </td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr style="height: 36px;">
                                     <td>D9. Web address<br/>(if any)</td>
-                                    <td><div class="input-box" style="height: 24px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 24px;"><span t-esc="o.website or ''"/></div></td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr>
                                     <td style="vertical-align: top; padding-top: 6px;">D10. Registered<br/>HQ Address <i>[If<br/>different than<br/>address of D1] (if<br/>any)</i></td>
-                                    <td style="vertical-align: top; padding-top: 6px;"><div class="input-box-xtall" style="height: 58px;">&#160;</div></td>
+                                    <td style="vertical-align: top; padding-top: 6px;"><div class="input-box-xtall" style="height: 58px;"><span t-esc="o.registered_hq_address or ''"/></div></td>
                                     <td>&#160;</td>
                                 </tr>
                                 <tr>
                                     <td style="vertical-align: top; padding-top: 6px;">D11. Registered<br/>HQ Address<br/>outside Bangladesh<br/><i>[for 100% foreign<br/>ownership] (if any)</i></td>
-                                    <td style="vertical-align: top; padding-top: 6px;"><div class="input-box-xtall" style="height: 58px;">&#160;</div></td>
+                                    <td style="vertical-align: top; padding-top: 6px;"><div class="input-box-xtall" style="height: 58px;"><span t-esc="o.foreign_hq_address or ''"/></div></td>
                                     <td>&#160;</td>
                                 </tr>
                             </table>
@@ -513,6 +513,8 @@
 
                         <!-- ================= PAGE 4 ================= -->
                         <div class="mushak-21-p4 page-start">
+                            <t t-set="manufacturing_codes" t-value="o.manufacturing_activity_ids.mapped('code')"/>
+                            <t t-set="service_codes" t-value="o.service_activity_ids.mapped('code')"/>
                             <table class="split-table">
                                 <colgroup>
                                     <col style="width: 28%;"/>
@@ -528,26 +530,15 @@
                                     <th class="green-hdr">Annual<br/>Turnove<br/>r</th>
                                     <th class="green-hdr" style="vertical-align: bottom;">BIN (if<br/>any)</th>
                                 </tr>
-                                <tr>
-                                    <td class="green-cell">1.</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
+                                <tr t-foreach="o.branch_unit_ids[:3]" t-as="branch">
+                                    <td class="green-cell"><span t-esc="branch.address or ''"/></td>
+                                    <td class="green-cell"><span t-esc="branch.name or ''"/></td>
+                                    <td class="green-cell"><span t-esc="branch.unit_type or ''"/></td>
+                                    <td class="green-cell"><span t-esc="'{:,.2f}'.format(branch.annual_turnover or 0.0)"/></td>
+                                    <td class="green-cell"><span t-esc="branch.bin or ''"/></td>
                                 </tr>
-                                <tr>
-                                    <td class="green-cell">2.</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                </tr>
-                                <tr>
-                                    <td class="green-cell">3.</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
-                                    <td class="green-cell">&#160;</td>
+                                <tr t-foreach="range(3 - len(o.branch_unit_ids[:3]))" t-as="empty_branch">
+                                    <td class="green-cell"><span t-esc="empty_branch + len(o.branch_unit_ids[:3]) + 1"/>.</td><td class="green-cell">&#160;</td><td class="green-cell">&#160;</td><td class="green-cell">&#160;</td><td class="green-cell">&#160;</td>
                                 </tr>
                             </table>
                             <div class="italic-note" style="margin-bottom: 6px;">[Use separate sheet to add more branch information]</div>
@@ -564,35 +555,35 @@
                                 </colgroup>
                                 <tr style="height: 34px;">
                                     <td>F1. Manufacturing</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="o.business_nature in ('manufacturing', 'mixed')">✓</t></span></td>
                                     <td colspan="4">&#160;</td>
                                 </tr>
                                 <tr style="height: 34px;">
                                     <td>F2. Services</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="o.business_nature in ('service', 'mixed')">✓</t></span></td>
                                     <td colspan="4">&#160;</td>
                                 </tr>
                                 <tr style="height: 52px;">
                                     <td>F3. Imports</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="o.imports">✓</t></span></td>
                                     <td style="padding-left: 6px; line-height: 1.15;">IRC<br/>Num<br/>ber</td>
-                                    <td><div class="input-box" style="height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 38px;"><span t-esc="o.import_irc_no or ''"/></div></td>
                                     <td style="text-align: right; padding-right: 6px;">Issue<br/>Date</td>
-                                    <td><div class="input-box" style="height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 38px;"><span t-esc="o.import_irc_issue_date or ''"/></div></td>
                                 </tr>
                                 <tr style="height: 52px;">
                                     <td>F4. Exports</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="o.exports">✓</t></span></td>
                                     <td style="padding-left: 6px; line-height: 1.15;">ERC<br/>Num<br/>ber</td>
-                                    <td><div class="input-box" style="height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 38px;"><span t-esc="o.export_erc_no or ''"/></div></td>
                                     <td style="text-align: right; padding-right: 6px;">Issue<br/>Date</td>
-                                    <td><div class="input-box" style="height: 38px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 38px;"><span t-esc="o.export_erc_issue_date or ''"/></div></td>
                                 </tr>
                                 <tr style="height: 56px;">
                                     <td>F5. Other</td>
-                                    <td><span class="chk-box chk-lg" style="height: 48px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 48px;"><t t-if="o.other_business_activity">✓</t></span></td>
                                     <td style="padding-left: 6px; line-height: 1.15;">Plea<br/>se<br/>Spec<br/>ify</td>
-                                    <td><div class="input-box" style="height: 48px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 48px;"><span t-esc="o.other_business_activity or ''"/></div></td>
                                     <td colspan="2">&#160;</td>
                                 </tr>
                             </table>
@@ -607,27 +598,27 @@
                                 </colgroup>
                                 <tr style="height: 42px;">
                                     <td>1.<br/>Agriculture/Forestr<br/>y/Fisheries</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="'m01' in manufacturing_codes">✓</t></span></td>
                                     <td>2. Edible Oil</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 34px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 34px;"><t t-if="'m02' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>3. Food &amp;<br/>Beverage</td>
-                                    <td><span class="chk-box chk-lg" style="height: 22px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 22px;"><t t-if="'m03' in manufacturing_codes">✓</t></span></td>
                                     <td>4. Tobacco</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 22px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 22px;"><t t-if="'m04' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>5. Ores &amp; Minerals</td>
-                                    <td><span class="chk-box chk-lg" style="height: 22px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 22px;"><t t-if="'m05' in manufacturing_codes">✓</t></span></td>
                                     <td>6. Chemical<br/>Products</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 22px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 22px;"><t t-if="'m06' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 34px;">
                                     <td>7. Plastic &amp; Rubber</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="'m07' in manufacturing_codes">✓</t></span></td>
                                     <td>8. Leather &amp;</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="'m08' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                             </table>
                         </div>
@@ -643,56 +634,56 @@
                                 </colgroup>
                                 <tr style="height: 38px;">
                                     <td>Products</td>
-                                    <td><span class="chk-box chk-lg" style="height: 22px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 22px;"><t t-if="'m08' in manufacturing_codes">✓</t></span></td>
                                     <td>Leather<br/>Products</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="'m08' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 46px;">
                                     <td>9. Wood, Wooden<br/>Products &amp;<br/>Furniture</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="'m09' in manufacturing_codes">✓</t></span></td>
                                     <td>10. Paper &amp;<br/>Paper Products</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 34px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 34px;"><t t-if="'m10' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>11. Textiles &amp;<br/>Apparels</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'m11' in manufacturing_codes">✓</t></span></td>
                                     <td>12. Glass,<br/>Ceramic &amp;<br/>Stone Articles</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;"><t t-if="'m12' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>13. Jewelry</td>
-                                    <td><span class="chk-box chk-lg" style="height: 22px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 22px;"><t t-if="'m13' in manufacturing_codes">✓</t></span></td>
                                     <td>14. Iron, Steel<br/>&amp; Other Metal<br/>Products</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;"><t t-if="'m14' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>15. Machinery &amp;<br/>equipment</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'m15' in manufacturing_codes">✓</t></span></td>
                                     <td>16. Electrical<br/>&amp; Electronics</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="'m16' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 36px;">
                                     <td>17. Automobiles</td>
-                                    <td><span class="chk-box chk-lg" style="height: 24px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 24px;"><t t-if="'m17' in manufacturing_codes">✓</t></span></td>
                                     <td>18. Cycles &amp;<br/>Motorcycles</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="'m18' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 34px;">
                                     <td>19. Watercraft</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="'m19' in manufacturing_codes">✓</t></span></td>
                                     <td>20. Aviation</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="'m20' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 42px;">
                                     <td>21. Optical<br/>Instruments (e.g.<br/>spectacles, camera)</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'m21' in manufacturing_codes">✓</t></span></td>
                                     <td>22. Others</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="'m22' in manufacturing_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 36px;">
                                     <td colspan="2">&#160;</td>
                                     <td>(Please<br/>specify)</td>
-                                    <td><div class="input-box" style="height: 24px;">&#160;</div></td>
+                                    <td><div class="input-box" style="height: 24px;"><span t-esc="o.manufacturing_category or ''"/></div></td>
                                 </tr>
                             </table>
 
@@ -706,33 +697,33 @@
                                 </colgroup>
                                 <tr style="height: 44px;">
                                     <td>1. Construction</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="'s01' in service_codes">✓</t></span></td>
                                     <td>2. Trading<br/>including e-<br/>Commerce</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;"><t t-if="'s02' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 36px;">
                                     <td>3. Real Estate</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="'s03' in service_codes">✓</t></span></td>
                                     <td>4. Transport</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="'s04' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>5.<br/>Electricity/Gas/Wa<br/>ter Supply</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="'s05' in service_codes">✓</t></span></td>
                                     <td>6. Financial<br/>Institution</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;"><t t-if="'s06' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>7. Hotel &amp; Guest<br/>Houses</td>
-                                    <td><span class="chk-box chk-lg" style="height: 24px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 24px;"><t t-if="'s07' in service_codes">✓</t></span></td>
                                     <td>8. Restaurants</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 24px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 24px;"><t t-if="'s08' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 34px;">
                                     <td>9. Rental &amp;</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="'s09' in service_codes">✓</t></span></td>
                                     <td>10. Research &amp;</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="'s10' in service_codes">✓</t></span></td>
                                 </tr>
                             </table>
                         </div>
@@ -748,54 +739,54 @@
                                 </colgroup>
                                 <tr style="height: 34px;">
                                     <td>Leasing Service</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="'s09' in service_codes">✓</t></span></td>
                                     <td>Consultancy</td>
-                                    <td><span class="chk-box chk-sm">&#160;</span></td>
+                                    <td><span class="chk-box chk-sm"><t t-if="'s10' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>11. Healthcare</td>
-                                    <td><span class="chk-box chk-lg" style="height: 24px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 24px;"><t t-if="'s11' in service_codes">✓</t></span></td>
                                     <td>12. Education<br/>&amp; Training</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="'s12' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 46px;">
                                     <td>13.<br/>Telecommunicatio<br/>n &amp; Internet</td>
-                                    <td><span class="chk-box chk-lg" style="height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 36px;"><t t-if="'s13' in service_codes">✓</t></span></td>
                                     <td>14. Software &amp;<br/>ITES</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 34px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 34px;"><t t-if="'s14' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>15. Sports &amp;<br/>entertainment</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'s15' in service_codes">✓</t></span></td>
                                     <td>16. Event<br/>Management<br/>&amp; Catering</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;"><t t-if="'s16' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>17. Workshop &amp;<br/>Engineering</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'s17' in service_codes">✓</t></span></td>
                                     <td>18. Tour<br/>Operator &amp;<br/>Travel Agent</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 36px;"><t t-if="'s18' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 46px;">
                                     <td>19. Advertising &amp;<br/>Promotion</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'s19' in service_codes">✓</t></span></td>
                                     <td>20. Customs<br/>Brokerage &amp;<br/>Freight<br/>Forwarding</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="'s20' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 40px;">
                                     <td>21. Radio &amp; TV<br/>Operations</td>
-                                    <td><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 26px;"><t t-if="'s21' in service_codes">✓</t></span></td>
                                     <td>22.<br/>Consultancy</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="'s22' in service_codes">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 34px;">
                                     <td>23. Others</td>
-                                    <td><span class="chk-box chk-lg" style="height: 18px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-lg" style="height: 18px;"><t t-if="'s23' in service_codes">✓</t></span></td>
                                     <td colspan="2">&#160;</td>
                                 </tr>
                                 <tr style="height: 34px;">
                                     <td>(Please specify)</td>
-                                    <td colspan="3"><div class="input-box" style="width: 65%; height: 20px;">&#160;</div></td>
+                                    <td colspan="3"><div class="input-box" style="width: 65%; height: 20px;"><span t-esc="o.service_category or ''"/></div></td>
                                 </tr>
                             </table>
 
@@ -818,7 +809,7 @@
                                                 <th>H.S/Servi<br/>ce Code</th>
                                                 <th>Description of<br/>H.S/Service Code</th>
                                             </tr>
-                                            <tr><td>1.</td><td>&#160;</td><td>&#160;</td></tr>
+                                            <tr><td>1.</td><td><span t-esc="o.business_classification or ''"/></td><td><span t-esc="o.business_activity or ''"/></td></tr>
                                             <tr><td>2.</td><td>&#160;</td><td>&#160;</td></tr>
                                             <tr><td>3.</td><td>&#160;</td><td>&#160;</td></tr>
                                         </table>
@@ -856,23 +847,20 @@
                                     <col style="width: 25%;"/>
                                     <col style="width: 25%;"/>
                                 </colgroup>
-                                <tr>
-                                    <td class="green-cell-b">1.</td>
-                                    <td class="green-cell-b">&#160;</td>
-                                    <td class="green-cell-b">&#160;</td>
-                                    <td class="green-cell-b">&#160;</td>
+                                <tr t-foreach="o.bank_account_ids[:3]" t-as="bank">
+                                    <td class="green-cell-b"><span t-esc="bank.account_name or ''"/></td>
+                                    <td class="green-cell-b"><span t-esc="bank.bank_name or ''"/></td>
+                                    <td class="green-cell-b"><span t-esc="bank.account_number or ''"/></td>
+                                    <td class="green-cell-b"><span t-esc="bank.branch or ''"/></td>
                                 </tr>
-                                <tr>
-                                    <td class="green-cell-b">2.</td>
-                                    <td class="green-cell-b">&#160;</td>
-                                    <td class="green-cell-b">&#160;</td>
-                                    <td class="green-cell-b">&#160;</td>
+                                <tr t-if="not o.bank_account_ids">
+                                    <td class="green-cell-b"><span t-esc="o.legal_name or ''"/></td>
+                                    <td class="green-cell-b"><span t-esc="o.bank_name or ''"/></td>
+                                    <td class="green-cell-b"><span t-esc="o.bank_account_no or ''"/></td>
+                                    <td class="green-cell-b"><span t-esc="o.bank_branch or ''"/></td>
                                 </tr>
-                                <tr>
-                                    <td class="green-cell-b">3.</td>
-                                    <td class="green-cell-b">&#160;</td>
-                                    <td class="green-cell-b">&#160;</td>
-                                    <td class="green-cell-b">&#160;</td>
+                                <tr t-foreach="range(3 - (len(o.bank_account_ids[:3]) if o.bank_account_ids else 1))" t-as="empty_bank">
+                                    <td class="green-cell-b"><span t-esc="empty_bank + (len(o.bank_account_ids[:3]) if o.bank_account_ids else 1) + 1"/>.</td><td class="green-cell-b">&#160;</td><td class="green-cell-b">&#160;</td><td class="green-cell-b">&#160;</td>
                                 </tr>
                             </table>
                             <div class="italic-note" style="margin-bottom: 14px;">[Add separate sheet for more bank accounts]</div>
@@ -891,23 +879,14 @@
                                     <th class="tan-hdr">NID/Passport<br/>Number &amp;<br/>Issuing Country</th>
                                     <th class="tan-hdr">e-TIN</th>
                                 </tr>
-                                <tr>
-                                    <td class="tan-cell">1.</td>
-                                    <td class="tan-cell">&#160;</td>
-                                    <td class="tan-cell">&#160;</td>
-                                    <td class="tan-cell">&#160;</td>
+                                <tr t-foreach="o.owner_ids[:3]" t-as="owner">
+                                    <td class="tan-cell"><span t-esc="owner.name or ''"/></td>
+                                    <td class="tan-cell"><span t-esc="owner.share_percent or ''"/></td>
+                                    <td class="tan-cell"><span t-esc="owner.nid_or_passport or ''"/><t t-if="owner.issuing_country"> / <span t-esc="owner.issuing_country"/></t></td>
+                                    <td class="tan-cell"><span t-esc="owner.tin or ''"/></td>
                                 </tr>
-                                <tr>
-                                    <td class="tan-cell">2.</td>
-                                    <td class="tan-cell">&#160;</td>
-                                    <td class="tan-cell">&#160;</td>
-                                    <td class="tan-cell">&#160;</td>
-                                </tr>
-                                <tr>
-                                    <td class="tan-cell">3.</td>
-                                    <td class="tan-cell">&#160;</td>
-                                    <td class="tan-cell">&#160;</td>
-                                    <td class="tan-cell">&#160;</td>
+                                <tr t-foreach="range(3 - len(o.owner_ids[:3]))" t-as="empty_owner">
+                                    <td class="tan-cell"><span t-esc="empty_owner + len(o.owner_ids[:3]) + 1"/>.</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td>
                                 </tr>
                             </table>
                             <div class="italic-note" style="margin-bottom: 14px;">[Add separate sheet for more owners/directors. For foreign nationals use Passport Number and issuing country]</div>
@@ -922,30 +901,30 @@
                                 </colgroup>
                                 <tr style="height: 44px;">
                                     <td>L1. Taxable turnover in past 12<br/>months period <i>(if applicable)</i></td>
-                                    <td><div class="input-box" style="height: 26px; padding: 3px 6px;">BDT</div></td>
+                                    <td><div class="input-box" style="height: 26px; padding: 3px 6px;">BDT <span t-esc="'{:,.2f}'.format(o.historical_turnover or 0.0)"/></div></td>
                                     <td colspan="2">&#160;</td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>L2. Projected turnover in<br/>next 12 months period</td>
-                                    <td><div class="input-box" style="height: 26px; padding: 3px 6px;">BDT</div></td>
+                                    <td><div class="input-box" style="height: 26px; padding: 3px 6px;">BDT <span t-esc="'{:,.2f}'.format(o.projected_turnover or 0.0)"/></div></td>
                                     <td colspan="2">&#160;</td>
                                 </tr>
                                 <tr style="height: 36px;">
                                     <td>L3. No of employees</td>
-                                    <td><div class="input-box" style="width: 48px; height: 20px;">&#160;</div></td>
+                                    <td><div class="input-box" style="width: 48px; height: 20px;"><span t-esc="o.workforce_count or ''"/></div></td>
                                     <td colspan="2">&#160;</td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>L4. Are you making any<br/>zero rated supply</td>
-                                    <td><span style="padding-right: 12px;">Yes</span><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span style="padding-right: 12px;">Yes</span><span class="chk-box chk-lg" style="height: 26px;"><t t-if="o.zero_rated_supply">✓</t></span></td>
                                     <td style="text-align: right; padding-right: 8px;">No</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="not o.zero_rated_supply">✓</t></span></td>
                                 </tr>
                                 <tr style="height: 44px;">
                                     <td>L5. Are you making any<br/>VAT exempted supply</td>
-                                    <td><span style="padding-right: 12px;">Yes</span><span class="chk-box chk-lg" style="height: 26px;">&#160;</span></td>
+                                    <td><span style="padding-right: 12px;">Yes</span><span class="chk-box chk-lg" style="height: 26px;"><t t-if="o.exempt_supply">✓</t></span></td>
                                     <td style="text-align: right; padding-right: 8px;">No</td>
-                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;">&#160;</span></td>
+                                    <td><span class="chk-box chk-tall" style="width: 18px; height: 26px;"><t t-if="not o.exempt_supply">✓</t></span></td>
                                 </tr>
                             </table>
 
@@ -1006,9 +985,8 @@
                                                 <col style="width: 30%;"/>
                                                 <col style="width: 28%;"/>
                                             </colgroup>
-                                            <tr><td style="background-color: #fde9d9 !important;">1</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
-                                            <tr><td style="background-color: #fde9d9 !important;">2.</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
-                                            <tr><td style="background-color: #fde9d9 !important;">3.</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
+                                            <tr t-foreach="o.capital_asset_ids[:3]" t-as="asset"><td style="background-color: #fde9d9 !important;"><span t-esc="asset.description or ''"/></td><td style="background-color: #fde9d9 !important;"><span t-esc="asset.quantity or ''"/></td><td style="background-color: #fde9d9 !important;"><span t-esc="asset.hs_code or ''"/></td></tr>
+                                            <tr t-foreach="range(3 - len(o.capital_asset_ids[:3]))" t-as="empty_asset"><td style="background-color: #fde9d9 !important;"><span t-esc="empty_asset + len(o.capital_asset_ids[:3]) + 1"/>.</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
                                         </table>
                                     </td>
                                     <td style="padding: 0;">&#160;</td>
@@ -1019,9 +997,8 @@
                                                 <col style="width: 28%;"/>
                                                 <col style="width: 28%;"/>
                                             </colgroup>
-                                            <tr><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
-                                            <tr><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
-                                            <tr><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
+                                            <tr t-foreach="o.capital_asset_ids[:3]" t-as="asset"><td style="background-color: #fde9d9 !important;"><span t-esc="'{:,.2f}'.format(asset.value or 0.0)"/></td><td style="background-color: #fde9d9 !important;"><span t-esc="asset.production_capacity or ''"/></td><td style="background-color: #fde9d9 !important;"><span t-esc="asset.physical_condition or ''"/></td></tr>
+                                            <tr t-foreach="range(3 - len(o.capital_asset_ids[:3]))" t-as="empty_asset"><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td><td style="background-color: #fde9d9 !important;">&#160;</td></tr>
                                         </table>
                                     </td>
                                 </tr>
@@ -1046,9 +1023,8 @@
                                     <th>H.S./<br/>Service<br/>Code of<br/>Input</th>
                                     <th>Quantit<br/>y of<br/>input<br/>used<br/>per unit<br/>of<br/>output</th>
                                 </tr>
-                                <tr><td>1.</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
-                                <tr><td>2.</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
-                                <tr><td>3.</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
+                                <tr t-foreach="o.input_output_line_ids[:3]" t-as="io"><td><span t-esc="io.output_description or ''"/></td><td><span t-esc="io.output_code or ''"/></td><td><span t-esc="io.selling_unit or ''"/></td><td><span t-esc="io.input_description or ''"/></td><td><span t-esc="io.input_code or ''"/></td><td><span t-esc="io.input_quantity_per_unit or ''"/></td></tr>
+                                <tr t-foreach="range(3 - len(o.input_output_line_ids[:3]))" t-as="empty_io"><td><span t-esc="empty_io + len(o.input_output_line_ids[:3]) + 1"/>.</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
                             </table>
                             <div style="font-size: 9pt; margin-bottom: 8px;">[Add separate sheets<br/>for more information]</div>
 
@@ -1066,12 +1042,12 @@
                                     <th class="tan-hdr" style="vertical-align: bottom;">Person-2</th>
                                     <th class="tan-hdr" style="vertical-align: bottom;">Person-3</th>
                                 </tr>
-                                <tr><td class="tan-cell">1. Name</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td></tr>
-                                <tr><td class="tan-cell">2. Designation</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td></tr>
-                                <tr><td class="tan-cell">3. NID</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td></tr>
-                                <tr><td class="tan-cell">4. Mobile No</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td></tr>
-                                <tr><td class="tan-cell">5. E-mail</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td></tr>
-                                <tr><td class="tan-cell">6. Purpose</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td><td class="tan-cell">&#160;</td></tr>
+                                <tr><td class="tan-cell">1. Name</td><td class="tan-cell"><span t-esc="o.authorised_person_ids[:1].name or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[1:2].name or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[2:3].name or ''"/></td></tr>
+                                <tr><td class="tan-cell">2. Designation</td><td class="tan-cell"><span t-esc="o.authorised_person_ids[:1].designation or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[1:2].designation or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[2:3].designation or ''"/></td></tr>
+                                <tr><td class="tan-cell">3. NID</td><td class="tan-cell"><span t-esc="o.authorised_person_ids[:1].nid_or_passport or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[1:2].nid_or_passport or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[2:3].nid_or_passport or ''"/></td></tr>
+                                <tr><td class="tan-cell">4. Mobile No</td><td class="tan-cell"><span t-esc="o.authorised_person_ids[:1].phone or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[1:2].phone or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[2:3].phone or ''"/></td></tr>
+                                <tr><td class="tan-cell">5. E-mail</td><td class="tan-cell"><span t-esc="o.authorised_person_ids[:1].email or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[1:2].email or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[2:3].email or ''"/></td></tr>
+                                <tr><td class="tan-cell">6. Purpose</td><td class="tan-cell"><span t-esc="o.authorised_person_ids[:1].purpose or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[1:2].purpose or ''"/></td><td class="tan-cell"><span t-esc="o.authorised_person_ids[2:3].purpose or ''"/></td></tr>
                             </table>
 
                             <div class="sec-banner" style="margin-bottom: 10px;">N. Declaration</div>
@@ -1090,7 +1066,7 @@
                                 </colgroup>
                                 <tr>
                                     <td style="vertical-align: top; padding: 0;">
-                                        <div style="background-color: #ebf1de !important; border: 1px solid #000; height: 54px; width: 100%;">&#160;</div>
+                                        <div style="background-color: #ebf1de !important; border: 1px solid #000; height: 54px; width: 100%;"><img t-if="o.declaration_signature" t-att-src="image_data_uri(o.declaration_signature)" style="max-height: 52px; max-width: 100%;"/></div>
                                         <div style="text-align: center; font-weight: bold; font-size: 9.5pt; margin-top: 18px; line-height: 1.25;">
                                             SIGNATURE OF<br/>AUTHORIZED PERSON
                                         </div>
@@ -1101,11 +1077,12 @@
                                     <td>&#160;</td>
                                     <td style="vertical-align: top; padding: 0;">
                                         <div style="background-color: #dbeef4 !important; border: 1px solid #000; height: 36px; padding: 6px 6px; font-weight: bold; font-size: 9.5pt;">
-                                            FULL NAME:
+                                            FULL NAME: <span t-esc="o.declaration_name or ''"/>
                                         </div>
                                         <div style="background-color: #dbeef4 !important; border: 1px solid #000; height: 36px; padding: 6px 6px; font-weight: bold; font-size: 9.5pt; margin-top: 20px;">
-                                            DESIGNATION:
+                                            DESIGNATION: <span t-esc="o.declaration_designation or ''"/>
                                         </div>
+                                        <div style="font-size: 8.5pt; margin-top: 6px;">DATE: <span t-esc="o.declaration_date or ''"/> &amp;nbsp; ADDRESS: <span t-esc="o.declaration_address or ''"/></div>
                                     </td>
                                 </tr>
                             </table>

@@ -18,6 +18,15 @@ class VatRegistrationApplication(models.Model):
         ('partnership', 'Partnership'), ('company', 'Company / RJSC'),
         ('other', 'Other Organisation'),
     ], required=True, default='company', tracking=True)
+    ownership_type = fields.Selection([
+        ('proprietorship', 'Proprietorship'), ('partnership', 'Partnership'),
+        ('private_limited', 'Private Limited'), ('public_limited', 'Public Limited'),
+        ('international', 'International Organization'), ('diplomatic', 'Diplomatic Mission'),
+        ('government', 'Government'), ('ngo', 'NGO'), ('educational', 'Educational Institution'),
+        ('other', 'Other'),
+    ], default='private_limited', required=True)
+    ownership_other = fields.Char()
+    is_withholding_entity = fields.Boolean(string='Withholding Entity')
     registration_type = fields.Selection([
         ('vat', 'VAT Registration'), ('turnover', 'Turnover-tax Enlistment'),
     ], required=True, default='vat', tracking=True)
@@ -29,35 +38,79 @@ class VatRegistrationApplication(models.Model):
     tin = fields.Char(string='e-TIN')
     nid_or_passport = fields.Char(string='NID / Passport')
     trade_license_no = fields.Char()
+    trade_license_issue_date = fields.Date()
     rjsc_no = fields.Char(string='RJSC Registration No.')
+    rjsc_issue_date = fields.Date()
     bida_no = fields.Char(string='BIDA Registration No.')
+    bida_issue_date = fields.Date()
+    company_name_variation = fields.Char(string='Company Name Different from e-TIN')
+    equity_type = fields.Selection([('local', '100% Local'), ('foreign', '100% Foreign'), ('joint_venture', 'Joint Venture')], default='local')
+    local_share_percent = fields.Float(default=100.0)
     registration_date = fields.Date(default=fields.Date.context_today)
     registered_address = fields.Text(required=True)
     contact_address = fields.Text(required=True)
     phone = fields.Char(required=True)
+    land_phone = fields.Char()
     email = fields.Char()
+    fax = fields.Char()
+    website = fields.Char()
+    district = fields.Char()
+    police_station = fields.Char()
+    post_code = fields.Char()
+    registered_hq_address = fields.Text()
+    foreign_hq_address = fields.Text()
     vat_circle = fields.Char()
     vat_commissionerate = fields.Char()
     business_nature = fields.Selection([
         ('trading', 'Trading'), ('manufacturing', 'Manufacturing'), ('service', 'Service'), ('mixed', 'Mixed'),
     ], required=True, default='trading')
     business_activity = fields.Text(required=True)
+    imports = fields.Boolean()
+    import_irc_no = fields.Char()
+    import_irc_issue_date = fields.Date()
+    exports = fields.Boolean()
+    export_erc_no = fields.Char()
+    export_erc_issue_date = fields.Date()
+    other_business_activity = fields.Char()
     manufacturing_category = fields.Char()
     service_category = fields.Char()
+    manufacturing_activity_ids = fields.Many2many(
+        'vat.registration.activity', 'vat_registration_manufacturing_activity_rel',
+        'application_id', 'activity_id', string='Manufacturing Activities',
+        domain="[('activity_type', '=', 'manufacturing')]",
+    )
+    service_activity_ids = fields.Many2many(
+        'vat.registration.activity', 'vat_registration_service_activity_rel',
+        'application_id', 'activity_id', string='Service Activities',
+        domain="[('activity_type', '=', 'service')]",
+    )
     business_classification = fields.Char()
+    classification_line_ids = fields.One2many(
+        'vat.registration.classification.line', 'application_id', string='Business Classification Codes')
     bank_name = fields.Char()
     bank_branch = fields.Char()
     bank_account_no = fields.Char()
+    bank_account_ids = fields.One2many('vat.registration.bank.account', 'application_id', string='Bank Accounts')
     historical_turnover = fields.Monetary(currency_field='currency_id')
     projected_turnover = fields.Monetary(required=True, currency_field='currency_id')
     workforce_count = fields.Integer()
     business_operations = fields.Text()
+    capital_asset_ids = fields.One2many(
+        'vat.registration.capital.asset', 'application_id', string='Major Capital Machinery')
+    input_output_line_ids = fields.One2many(
+        'vat.registration.input.output.line', 'application_id', string='Input-Output Data')
+    zero_rated_supply = fields.Boolean()
+    exempt_supply = fields.Boolean()
     branch_unit_ids = fields.Many2many('vat.unit', string='Branches / VAT Units')
     owner_ids = fields.One2many('vat.registration.owner', 'application_id', string='Owners / Directors')
     authorised_person_ids = fields.One2many('vat.registration.authorised.person', 'application_id', string='Authorised Persons')
     document_ids = fields.One2many('vat.registration.document', 'application_id', string='Filing Evidence')
     declaration_name = fields.Char(required=True)
+    declaration_designation = fields.Char()
+    declaration_address = fields.Text()
     declaration_date = fields.Date(default=fields.Date.context_today, required=True)
+    declaration_signature = fields.Binary(attachment=True)
+    declaration_signature_filename = fields.Char()
     currency_id = fields.Many2one(related='company_id.currency_id')
     approval_date = fields.Date(readonly=True)
     approval_note = fields.Text(readonly=True)
@@ -137,9 +190,87 @@ class VatRegistrationOwner(models.Model):
     name = fields.Char(required=True)
     designation = fields.Char()
     nid_or_passport = fields.Char(string='NID / Passport')
+    issuing_country = fields.Char()
     tin = fields.Char(string='e-TIN')
+    share_percent = fields.Float(string='Share (%)')
     phone = fields.Char()
     address = fields.Text()
+
+
+class VatRegistrationActivity(models.Model):
+    _name = 'vat.registration.activity'
+    _description = 'Mushak 2.1 Statutory Business Activity'
+    _order = 'activity_type, sequence, id'
+
+    name = fields.Char(required=True, translate=True)
+    code = fields.Char(required=True, index=True)
+    activity_type = fields.Selection([
+        ('manufacturing', 'Manufacturing'),
+        ('service', 'Service'),
+    ], required=True, index=True)
+    sequence = fields.Integer(default=10)
+    active = fields.Boolean(default=True)
+
+    _activity_code_type_unique = models.Constraint(
+        'UNIQUE(code, activity_type)',
+        'The statutory activity code must be unique within its activity type.',
+    )
+
+
+class VatRegistrationBankAccount(models.Model):
+    _name = 'vat.registration.bank.account'
+    _description = 'Mushak 2.1 Bank Account'
+    _order = 'sequence, id'
+
+    application_id = fields.Many2one('vat.registration.application', required=True, ondelete='cascade')
+    sequence = fields.Integer(default=10)
+    account_name = fields.Char(required=True)
+    bank_name = fields.Char(required=True)
+    account_number = fields.Char(required=True)
+    branch = fields.Char()
+
+
+class VatRegistrationClassificationLine(models.Model):
+    _name = 'vat.registration.classification.line'
+    _description = 'Mushak 2.1 Business Classification Code'
+    _order = 'sequence, id'
+
+    application_id = fields.Many2one('vat.registration.application', required=True, ondelete='cascade')
+    sequence = fields.Integer(default=10)
+    commercial_description = fields.Char(required=True)
+    code = fields.Char(string='HS / Service Code')
+    code_description = fields.Char()
+
+
+class VatRegistrationCapitalAsset(models.Model):
+    _name = 'vat.registration.capital.asset'
+    _description = 'Mushak 2.1 Major Capital Machinery'
+    _order = 'sequence, id'
+
+    application_id = fields.Many2one('vat.registration.application', required=True, ondelete='cascade')
+    sequence = fields.Integer(default=10)
+    description = fields.Char(required=True)
+    quantity = fields.Float()
+    hs_code = fields.Char(string='HS Code')
+    value = fields.Monetary(currency_field='currency_id')
+    production_capacity = fields.Char()
+    physical_condition = fields.Char()
+    currency_id = fields.Many2one(related='application_id.currency_id')
+
+
+class VatRegistrationInputOutputLine(models.Model):
+    _name = 'vat.registration.input.output.line'
+    _description = 'Mushak 2.1 Input-Output Data'
+    _order = 'sequence, id'
+
+    application_id = fields.Many2one('vat.registration.application', required=True, ondelete='cascade')
+    sequence = fields.Integer(default=10)
+    output_description = fields.Char(required=True)
+    output_code = fields.Char(string='Output HS / Service Code')
+    selling_unit = fields.Char()
+    input_description = fields.Char()
+    input_code = fields.Char(string='Input HS / Service Code')
+    input_quantity_per_unit = fields.Float()
 
 
 class VatRegistrationAuthorisedPerson(models.Model):
@@ -153,6 +284,7 @@ class VatRegistrationAuthorisedPerson(models.Model):
     phone = fields.Char(required=True)
     email = fields.Char()
     address = fields.Text()
+    purpose = fields.Char()
     authorisation_attachment_id = fields.Many2one('ir.attachment', string='Authorisation Evidence', ondelete='restrict')
 
 

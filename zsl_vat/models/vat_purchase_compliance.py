@@ -97,6 +97,34 @@ class AccountMoveLine(models.Model):
             if line.vat_capital_credit_treatment == 'deferred' and line.vat_deferred_months < 2:
                 raise ValidationError(_('Deferred capital input credit must be spread over at least two months.'))
 
+    def _vat_assessed_duty_values(self):
+        """Return posted snapshot duty values or live HS tariff duty preview."""
+        self.ensure_one()
+        if self.display_type != 'product' or not self.product_id:
+            return {}
+        move = self.move_id
+        if not (move.vat_supply_type == 'import' or self._uses_hs_tariff_assessment()):
+            return {}
+        # A non-zero posted snapshot is authoritative.  Old posted bills
+        # created before this integration have no snapshot, so calculate
+        # from the linked HS code as a backward-compatible fallback.
+        snapshot = {
+            'vat_import_cd_amount': self.vat_import_cd_amount,
+            'vat_import_rd_amount': self.vat_import_rd_amount,
+            'vat_import_sd_amount': self.vat_import_sd_amount,
+            'vat_import_vat_amount': self.vat_import_vat_amount,
+            'vat_import_ait_amount': self.vat_import_ait_amount,
+            'vat_import_at_amount': self.vat_import_at_amount,
+        }
+        if move.state == 'posted' and any(snapshot.values()):
+            return snapshot
+        return self._vat_import_duty_values()
+
+    def _vat_import_duty_total(self):
+        """Return total HS duty across CD, RD, SD, VAT, AIT, and AT for one line."""
+        self.ensure_one()
+        return sum(self._vat_assessed_duty_values().values())
+
     def _vat_tax_components(self):
         """Return VAT-input and SD amounts from the taxes of one invoice line."""
         self.ensure_one()
@@ -107,23 +135,8 @@ class AccountMoveLine(models.Model):
         # invoice taxes.  Use the posted tariff snapshot; while the bill is
         # still a draft, calculate a live preview from its product HS code.
         if move.vat_supply_type == 'import' or self._uses_hs_tariff_assessment():
-            # A non-zero posted snapshot is authoritative.  Old posted bills
-            # created before this integration have no snapshot, so calculate
-            # from the linked HS code as a backward-compatible fallback.
-            has_snapshot = any((
-                self.vat_import_cd_amount, self.vat_import_rd_amount,
-                self.vat_import_sd_amount, self.vat_import_vat_amount,
-                self.vat_import_ait_amount, self.vat_import_at_amount,
-            ))
-            values = (
-                {
-                    'vat_import_vat_amount': self.vat_import_vat_amount,
-                    'vat_import_sd_amount': self.vat_import_sd_amount,
-                }
-                if move.state == 'posted' and has_snapshot
-                else self._vat_import_duty_values()
-            )
-            return values['vat_import_vat_amount'], values['vat_import_sd_amount']
+            values = self._vat_assessed_duty_values()
+            return values.get('vat_import_vat_amount', 0.0), values.get('vat_import_sd_amount', 0.0)
         results = self.tax_ids.compute_all(
             self.price_unit * (1 - (self.discount or 0.0) / 100.0), currency=move.currency_id, quantity=self.quantity,
             product=self.product_id, partner=move.partner_id,
@@ -184,6 +197,37 @@ class AccountMovePurchaseCompliance(models.Model):
     vat_is_unregistered_purchase = fields.Boolean(compute='_compute_vat_purchase_flags', store=True)
     vat_is_imported_service = fields.Boolean(compute='_compute_vat_purchase_flags', store=True)
     vat_capital_schedule_ids = fields.One2many('vat.capital.credit.schedule', 'move_id', string='Capital Input Credit Schedules')
+    total_duty = fields.Monetary(
+        string='Total Duty',
+        currency_field='currency_id',
+        compute='_compute_total_duty',
+        store=True,
+    )
+
+    @api.depends(
+        'move_type', 'state', 'vat_supply_type',
+        'invoice_line_ids.display_type', 'invoice_line_ids.product_id',
+        'invoice_line_ids.price_subtotal',
+        'invoice_line_ids.vat_import_cd_amount', 'invoice_line_ids.vat_import_rd_amount',
+        'invoice_line_ids.vat_import_sd_amount', 'invoice_line_ids.vat_import_vat_amount',
+        'invoice_line_ids.vat_import_ait_amount', 'invoice_line_ids.vat_import_at_amount',
+        'invoice_line_ids.product_id.product_tmpl_id.hs_code_id.cd',
+        'invoice_line_ids.product_id.product_tmpl_id.hs_code_id.rd',
+        'invoice_line_ids.product_id.product_tmpl_id.hs_code_id.sd',
+        'invoice_line_ids.product_id.product_tmpl_id.hs_code_id.vat',
+        'invoice_line_ids.product_id.product_tmpl_id.hs_code_id.ait',
+        'invoice_line_ids.product_id.product_tmpl_id.hs_code_id.at',
+    )
+    def _compute_total_duty(self):
+        """Compute informational HS duty total on vendor bills and refunds."""
+        for move in self:
+            if move.move_type not in ('in_invoice', 'in_refund'):
+                move.total_duty = 0.0
+                continue
+            move.total_duty = sum(
+                line._vat_import_duty_total()
+                for line in move.invoice_line_ids
+            )
 
     @api.depends('partner_id.vat_registration_status', 'move_type', 'invoice_line_ids.product_id.type')
     def _compute_vat_purchase_flags(self):
