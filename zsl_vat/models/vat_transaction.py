@@ -69,7 +69,7 @@ class VatVdsCertificate(models.Model):
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company)
     unit_id = fields.Many2one('vat.unit', domain="[('company_id', '=', company_id)]")
     partner_id = fields.Many2one('res.partner', required=True)
-    move_id = fields.Many2one('account.move', string='Source Invoice / Bill', required=True, ondelete='restrict')
+    move_id = fields.Many2one('account.move', string='Source Invoice / Bill', required=False, ondelete='restrict')
     direction = fields.Selection([('deducted', 'Deducted from Supplier'), ('suffered', 'Deducted by Customer')], required=True)
     certificate_date = fields.Date(default=fields.Date.context_today, required=True)
     base_amount = fields.Monetary(required=True, currency_field='currency_id')

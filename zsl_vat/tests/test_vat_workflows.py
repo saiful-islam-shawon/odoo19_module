@@ -1,6 +1,6 @@
 from datetime import date
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -255,3 +255,112 @@ class TestVatWorkflows(TransactionCase):
             })],
         })
         self.assertAlmostEqual(customer_inv.total_duty, 0.0, places=2)
+
+    def test_vendor_bill_vds_uses_total_duty_and_hides_move_id_views(self):
+        expense_account = self.env['account.account'].search([
+            ('company_ids', 'in', self.company.id), ('account_type', '=', 'expense'),
+        ], limit=1)
+        income_account = self.env['account.account'].search([
+            ('company_ids', 'in', self.company.id), ('account_type', '=', 'income'),
+        ], limit=1)
+        self.assertTrue(expense_account and income_account)
+        vds_partner = self.env['res.partner'].create({
+            'name': 'VDS Total Duty Partner',
+            'vat_bin': '3213213213213',
+            'vat_vds_applicable_supplier': True,
+            'vat_vds_withholding_entity': True,
+        })
+        challan_doc = self.env['ir.attachment'].create({
+            'name': 'vds_duty.pdf', 'raw': b'%PDF-1.4\n', 'mimetype': 'application/pdf',
+        })
+        hs_code = self.env['zencore.hs.code'].create({
+            'hscode': '9403.99.00',
+            'tariff_description': 'VDS duty item',
+            'cd': 0.06, 'rd': 0.08, 'sd': 0.10, 'vat': 0.15, 'ait': 0.05, 'at': 0.02,
+        })
+        duty_product = self.env['product.product'].create({
+            'name': 'VDS Duty Table', 'type': 'consu', 'hs_code_id': hs_code.id,
+        })
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': vds_partner.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'vat_vds_rate': 10.0,
+            'vat_supplier_document_number': 'CH-VDS-230',
+            'vat_supplier_document_date': date(2026, 1, 15),
+            'vat_supplier_document_id': challan_doc.id,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'quantity': 5.0,
+                'price_unit': 100.0,
+                'account_id': expense_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(bill.total_duty, 230.0, places=2)
+        self.assertAlmostEqual(bill.vat_vds_amount, 23.0, places=2)
+        bill.action_post()
+        self.assertEqual(len(bill.vat_vds_certificate_ids), 1)
+        self.assertAlmostEqual(bill.vat_vds_certificate_ids.base_amount, 230.0, places=2)
+        self.assertAlmostEqual(bill.vat_vds_certificate_ids.amount, 23.0, places=2)
+
+        refund = self.env['account.move'].create({
+            'move_type': 'in_refund',
+            'partner_id': vds_partner.id,
+            'invoice_date': date(2026, 1, 16),
+            'vat_unit_id': self.unit.id,
+            'reversed_entry_id': bill.id,
+            'vat_adjustment_reason': 'VDS return',
+            'vat_vds_rate': 10.0,
+            'vat_supplier_document_number': 'CN-VDS-230',
+            'vat_supplier_document_date': date(2026, 1, 16),
+            'vat_supplier_document_id': challan_doc.id,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'quantity': 5.0,
+                'price_unit': 100.0,
+                'account_id': expense_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(refund.vat_vds_amount, -23.0, places=2)
+
+        with self.assertRaises(ValidationError):
+            bill_bad_low = self.env['account.move'].create({
+                'move_type': 'in_invoice', 'partner_id': vds_partner.id, 'vat_vds_rate': -1.0,
+            })
+        with self.assertRaises(ValidationError):
+            self.env['account.move'].create({
+                'move_type': 'in_invoice', 'partner_id': vds_partner.id, 'vat_vds_rate': 101.0,
+            })
+
+        customer_inv = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': vds_partner.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'vat_vds_rate': 10.0,
+            'invoice_line_ids': [(0, 0, {
+                'product_id': duty_product.id,
+                'name': duty_product.name,
+                'quantity': 1.0,
+                'price_unit': 1000.0,
+                'account_id': income_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        self.assertAlmostEqual(customer_inv.vat_vds_amount, 100.0, places=2)
+
+        manual_cert = self.env['vat.vds.certificate'].create({
+            'company_id': self.company.id,
+            'unit_id': self.unit.id,
+            'partner_id': vds_partner.id,
+            'direction': 'deducted',
+            'base_amount': 230.0,
+            'rate': 10.0,
+        })
+        self.assertFalse(manual_cert.move_id)
+        self.assertAlmostEqual(manual_cert.amount, 23.0, places=2)

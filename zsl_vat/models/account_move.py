@@ -115,10 +115,24 @@ class AccountMove(models.Model):
             move.vat_sd_amount = sd
             move.vat_is_high_value = abs(move.amount_total) > move.company_id.vat_high_value_threshold
 
-    @api.depends('vat_taxable_amount', 'vat_vds_rate')
+    def _get_vds_base_amount(self):
+        """Return VDS calculation base (signed Total Duty for bills/refunds)."""
+        self.ensure_one()
+        if self.move_type in ('in_invoice', 'in_refund'):
+            sign = -1.0 if self.move_type == 'in_refund' else 1.0
+            return (self.total_duty or 0.0) * sign
+        return self.vat_taxable_amount or 0.0
+
+    @api.depends('vat_taxable_amount', 'total_duty', 'vat_vds_rate', 'move_type')
     def _compute_vds_amount(self):
         for move in self:
-            move.vat_vds_amount = move.vat_taxable_amount * move.vat_vds_rate / 100
+            move.vat_vds_amount = move._get_vds_base_amount() * (move.vat_vds_rate or 0.0) / 100.0
+
+    @api.constrains('vat_vds_rate')
+    def _check_vat_vds_rate(self):
+        for move in self:
+            if not 0.0 <= (move.vat_vds_rate or 0.0) <= 100.0:
+                raise ValidationError(_('VDS Rate % must be between 0 and 100.'))
 
     @api.depends('duplicated_ref_ids')
     def _compute_is_draft_duplicated_ref_ids(self):
@@ -260,7 +274,15 @@ class AccountMove(models.Model):
                     and move._vat_partner_is_vds_applicable()
                     and not move.vat_vds_certificate_ids):
                 direction = 'deducted' if move.move_type in ('in_invoice', 'in_refund') else 'suffered'
-                self.env['vat.vds.certificate'].sudo().create({'company_id': move.company_id.id, 'unit_id': move.vat_unit_id.id, 'partner_id': move.partner_id.id, 'move_id': move.id, 'direction': direction, 'base_amount': abs(move.vat_taxable_amount), 'rate': move.vat_vds_rate})
+                self.env['vat.vds.certificate'].sudo().create({
+                    'company_id': move.company_id.id,
+                    'unit_id': move.vat_unit_id.id,
+                    'partner_id': move.partner_id.id,
+                    'move_id': move.id,
+                    'direction': direction,
+                    'base_amount': abs(move._get_vds_base_amount()),
+                    'rate': move.vat_vds_rate,
+                })
         self._vat_create_capital_credit_schedules()
         return result
 
