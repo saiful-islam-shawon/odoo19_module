@@ -325,15 +325,19 @@
                             <tbody>
                                 <t t-if="partner_bills">
                                     <t t-foreach="partner_bills" t-as="bill">
+                                        <t t-set="bill_sign" t-value="-1.0 if bill.move_type == 'in_refund' else 1.0"/>
+                                        <t t-set="raw_supply_value" t-value="((bill.amount_total or 0.0) + (bill.total_duty or 0.0)) * bill_sign"/>
+                                        <t t-set="raw_duty_value" t-value="(bill.total_duty or 0.0) * bill_sign"/>
+                                        <t t-set="raw_vds_value" t-value="bill.vat_vds_amount or 0.0"/>
                                         <tr class="mushak-66-data-row">
                                             <td t-esc="bill_index + 1"/>
                                             <td t-esc="supplier_name"/>
                                             <td t-esc="supplier_bin"/>
                                             <td t-esc="(bill.vat_supplier_document_number or '').strip() or '--'"/>
                                             <td t-esc="bill.vat_supplier_document_date.strftime('%d-%m-%Y') if bill.vat_supplier_document_date else '--'"/>
-                                            <td>&#160;</td>
-                                            <td>&#160;</td>
-                                            <td>&#160;</td>
+                                            <t t-foreach="[raw_supply_value, raw_duty_value, raw_vds_value]" t-as="col_amt">
+                                                <td t-esc="'{:,.2f}'.format(0.0 if abs(col_amt) &lt; 1e-9 else col_amt)"/>
+                                            </t>
                                         </tr>
                                     </t>
                                 </t>
@@ -344,9 +348,9 @@
                                         <td t-esc="supplier_bin"/>
                                         <td>--</td>
                                         <td>--</td>
-                                        <td>&#160;</td>
-                                        <td>&#160;</td>
-                                        <td>&#160;</td>
+                                        <td>0.00</td>
+                                        <td>0.00</td>
+                                        <td>0.00</td>
                                     </tr>
                                 </t>
                             </tbody>
