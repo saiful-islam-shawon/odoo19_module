@@ -54,7 +54,7 @@ class AccountMove(models.Model):
         'vat_supply_type', 'vat_original_move_id', 'vat_adjustment_reason', 'vat_vehicle_info',
         'vat_vds_rate', 'vat_vds_reverse_charge', 'vat_input_credit_status',
         'vat_export_reference', 'vat_import_bill_of_entry', 'vat_import_bill_date',
-        'vat_reverse_charge_rate', 'vat_reverse_charge_payment_id', 'state',
+        'vat_reverse_charge_rate', 'vat_reverse_charge_payment_id', 'vat_purchase_order_id', 'state',
     }
 
     @api.model_create_multi
@@ -407,6 +407,10 @@ class AccountMove(models.Model):
 
         rows = []
         product_lines = self.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        if self.move_type == 'in_refund':
+            returned_lines = product_lines.filtered(lambda l: (l.quantity or 0.0) > 0)
+            if returned_lines:
+                product_lines = returned_lines
         for index, line in enumerate(product_lines, start=1):
             curr = self._mushak_line_vat_amounts(line, round_amount)
             key = line.product_id.id or False

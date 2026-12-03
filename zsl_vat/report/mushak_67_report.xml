@@ -55,65 +55,66 @@
                                 color: #000000;
                                 background-color: #ffffff;
                                 width: 100%;
-                                font-size: 8.5pt;
-                                line-height: 1.35;
+                                padding-top: 70px;
+                                font-size: 10.5pt;
+                                line-height: 1.4;
                             }
                             .mushak-67-header {
                                 position: relative;
                                 width: 100%;
                                 text-align: center;
-                                min-height: 76px;
+                                min-height: 92px;
                                 padding-top: 2px;
-                                margin-bottom: 14px;
+                                margin-bottom: 18px;
                             }
                             .mushak-67-copy-left {
                                 position: absolute;
                                 left: 12px;
-                                top: 24px;
+                                top: 30px;
                                 -webkit-transform: rotate(-90deg);
                                 transform: rotate(-90deg);
-                                font-size: 9.5pt;
+                                font-size: 11.5pt;
                                 font-weight: normal;
                                 white-space: nowrap;
                             }
                             .mushak-67-copy-right {
                                 position: absolute;
                                 right: 12px;
-                                top: 24px;
+                                top: 30px;
                                 -webkit-transform: rotate(90deg);
                                 transform: rotate(90deg);
-                                font-size: 9.5pt;
+                                font-size: 11.5pt;
                                 font-weight: normal;
                                 white-space: nowrap;
                             }
                             .mushak-67-form-code {
                                 position: absolute;
-                                right: 56px;
-                                top: 36px;
-                                font-size: 9pt;
+                                right: 60px;
+                                top: 44px;
+                                font-size: 11pt;
                                 font-weight: normal;
                                 line-height: 1.3;
                             }
                             .mushak-67-gov-title {
-                                font-size: 10pt;
+                                font-size: 12pt;
                                 font-weight: normal;
-                                line-height: 1.35;
+                                line-height: 1.4;
                             }
                             .mushak-67-nbr-title {
-                                font-size: 10pt;
+                                font-size: 12pt;
                                 font-weight: normal;
-                                line-height: 1.35;
+                                line-height: 1.4;
                             }
                             .mushak-67-doc-title {
-                                font-size: 10pt;
+                                font-size: 12.5pt;
                                 font-weight: bold;
-                                line-height: 1.35;
+                                line-height: 1.4;
                                 margin-top: 1px;
                             }
                             .mushak-67-doc-rule {
-                                font-size: 9pt;
+                                font-size: 11pt;
                                 font-weight: normal;
-                                line-height: 1.35;
+                                line-height: 1.4;
                                 margin-top: 1px;
                             }
                             .mushak-67-borderless,
@@ -130,7 +131,7 @@
                                 width: 100%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
-                                margin-bottom: 10px;
+                                margin-bottom: 14px;
                             }
                             .mushak-67-meta-wrap td {
                                 vertical-align: top;
@@ -143,9 +144,9 @@
                             }
                             .mushak-67-submeta td {
                                 vertical-align: top;
-                                padding: 2px 0;
-                                font-size: 8.5pt;
-                                line-height: 1.35;
+                                padding: 3px 0;
+                                font-size: 10.5pt;
+                                line-height: 1.4;
                             }
                             .mushak-67-val {
                                 padding-left: 6px !important;
@@ -166,20 +167,20 @@
                                 border: 1px solid #000000 !important;
                                 background-color: #f5f5f5 !important;
                                 color: #000000;
-                                font-size: 8pt;
+                                font-size: 9.8pt;
                                 font-weight: normal;
                                 text-align: center;
                                 vertical-align: middle;
-                                padding: 4px 3px;
-                                line-height: 1.25;
+                                padding: 5px 3px;
+                                line-height: 1.3;
                                 word-wrap: break-word;
                             }
                             .mushak-67-table thead tr.mushak-67-colnum-row th {
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
                                 color: #000000;
-                                padding: 2px 2px;
-                                font-size: 8pt;
+                                padding: 3px 2px;
+                                font-size: 9.8pt;
                                 font-weight: normal;
                                 text-align: center;
                                 vertical-align: middle;
@@ -187,10 +188,10 @@
                             .mushak-67-table tr.mushak-67-data-row td {
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
-                                height: 18px;
-                                padding: 3px 4px;
-                                font-size: 8pt;
-                                line-height: 1.25;
+                                height: 22px;
+                                padding: 4px 4px;
+                                font-size: 9.5pt;
+                                line-height: 1.3;
                                 vertical-align: middle;
                                 word-wrap: break-word;
                             }
@@ -198,27 +199,27 @@
                             .mushak-67-right { text-align: right; }
                             .mushak-67-left { text-align: left; }
                             .mushak-67-sup {
-                                font-size: 6pt;
+                                font-size: 7.5pt;
                                 vertical-align: super;
                                 line-height: 0;
                             }
                             .mushak-67-sign-table {
-                                width: 42%;
-                                margin-left: 58%;
+                                width: 44%;
+                                margin-left: 56%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
-                                margin-top: 26px;
+                                margin-top: 30px;
                             }
                             .mushak-67-sign-table td {
-                                padding: 2px 0;
+                                padding: 3px 0;
                                 vertical-align: top;
-                                font-size: 8.5pt;
+                                font-size: 10.5pt;
                                 line-height: 1.4;
                             }
                             .mushak-67-footnote {
                                 width: 100%;
-                                margin-top: 8px;
-                                font-size: 8pt;
+                                margin-top: 12px;
+                                font-size: 10pt;
                                 line-height: 1.4;
                                 text-align: left;
                             }
@@ -247,9 +248,9 @@
                                 <td style="padding-right: 16px;">
                                     <table class="mushak-67-borderless mushak-67-submeta">
                                         <colgroup>
-                                            <col style="width: 26%;"/>
+                                            <col style="width: 30%;"/>
                                             <col style="width: 2%;"/>
-                                            <col style="width: 72%;"/>
+                                            <col style="width: 68%;"/>
                                         </colgroup>
                                         <tr>
                                             <td>নিবন্ধিত ব্যক্তির নাম</td>
@@ -291,9 +292,9 @@
                                 <td style="padding-top: 16px;">
                                     <table class="mushak-67-borderless mushak-67-submeta">
                                         <colgroup>
-                                            <col style="width: 36%;"/>
+                                            <col style="width: 38%;"/>
                                             <col style="width: 3%;"/>
-                                            <col style="width: 61%;"/>
+                                            <col style="width: 59%;"/>
                                         </colgroup>
                                         <tr>
                                             <td>ক্রেডিট নোটের নম্বর</td>
@@ -318,17 +319,17 @@
                         <!-- 11-Column Particulars Table -->
                         <table class="mushak-67-table">
                             <colgroup>
-                                <col style="width: 4.5%;"/>
-                                <col style="width: 12%;"/>
-                                <col style="width: 15.5%;"/>
+                                <col style="width: 4%;"/>
+                                <col style="width: 17%;"/>
+                                <col style="width: 15%;"/>
+                                <col style="width: 8.5%;"/>
+                                <col style="width: 5.5%;"/>
                                 <col style="width: 9%;"/>
-                                <col style="width: 6%;"/>
-                                <col style="width: 9.5%;"/>
-                                <col style="width: 9.5%;"/>
                                 <col style="width: 9%;"/>
-                                <col style="width: 6%;"/>
-                                <col style="width: 9.5%;"/>
-                                <col style="width: 9.5%;"/>
+                                <col style="width: 8.5%;"/>
+                                <col style="width: 5.5%;"/>
+                                <col style="width: 9%;"/>
+                                <col style="width: 9%;"/>
                             </colgroup>
                             <thead>
                                 <tr class="mushak-67-head-row">
@@ -369,7 +370,7 @@
                                         <td class="mushak-67-center"><span t-esc="row['sl']"/></td>
                                         <td class="mushak-67-center">
                                             <t t-if="row['challan_no']"><span t-esc="row['challan_no']"/></t>
-                                            <t t-if="row['challan_no'] and row['challan_date']"> </t>
+                                            <br t-if="row['challan_no'] and row['challan_date']"/>
                                             <t t-if="row['challan_date']"><span t-esc="row['challan_date']"/></t>
                                         </td>
                                         <td class="mushak-67-left"><span t-esc="row['reason']"/></td>
@@ -394,9 +395,9 @@
                         <!-- Right-Half Signatory Block -->
                         <table class="mushak-67-borderless mushak-67-sign-table">
                             <colgroup>
-                                <col style="width: 34%;"/>
+                                <col style="width: 38%;"/>
                                 <col style="width: 3%;"/>
-                                <col style="width: 63%;"/>
+                                <col style="width: 59%;"/>
                             </colgroup>
                             <tr>
                                 <td>দায়িত্বপ্রাপ্ত ব্যক্তির নাম</td>

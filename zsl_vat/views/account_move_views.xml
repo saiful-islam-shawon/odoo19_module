@@ -16,6 +16,36 @@
         <button name="%(zsl_vat.action_report_mushak_68)d" type="action" string="Print" invisible="state != 'posted' or move_type != 'in_refund'"/>
         <button name="action_approve_vat_cancellation" type="object" string="Approve VAT Cancellation" class="btn-primary" invisible="vat_cancellation_state != 'requested'" groups="zsl_vat.group_vat_manager"/>
       </xpath>
+      <xpath expr="//label[@for='purchase_vendor_bill_id']" position="attributes">
+        <attribute name="invisible">state != 'draft' or move_type != 'in_invoice'</attribute>
+      </xpath>
+      <xpath expr="//field[@name='purchase_vendor_bill_id']" position="attributes">
+        <attribute name="invisible">state != 'draft' or move_type != 'in_invoice'</attribute>
+      </xpath>
+      <xpath expr="//label[@name='invoice_vendor_bill_id_label']" position="attributes">
+        <attribute name="invisible">state != 'draft' or move_type != 'in_invoice'</attribute>
+      </xpath>
+      <xpath expr="//field[@name='invoice_vendor_bill_id']" position="attributes">
+        <attribute name="invisible">state != 'draft' or move_type != 'in_invoice'</attribute>
+      </xpath>
+      <xpath expr="//group[@id='header_left_group']" position="inside">
+        <field name="vat_purchase_order_id"
+               string="Supplier Mushak 6.3 / Challan No."
+               domain="[('company_id', '=', company_id), ('state', '=', 'purchase'), ('partner_id', 'child_of', partner_id)] if partner_id else [('id', '=', False)]"
+               options="{'no_create': True, 'no_create_edit': True}"
+               readonly="state == 'posted'"
+               invisible="move_type != 'in_refund'"
+               groups="zsl_vat.group_vat_user"/>
+        <field name="vat_supplier_document_date"
+               readonly="state == 'posted'"
+               invisible="move_type != 'in_refund'"
+               groups="zsl_vat.group_vat_user"/>
+        <field name="vat_supplier_document_file"
+               filename="vat_supplier_document_filename"
+               readonly="state == 'posted'"
+               invisible="move_type != 'in_refund'"
+               groups="zsl_vat.group_vat_user"/>
+      </xpath>
       <xpath expr="//field[@name='amount_residual']" position="after">
         <field name="total_duty"
                widget="monetary"
@@ -37,9 +67,9 @@
               <field name="vat_original_move_id" readonly="state == 'posted'"/>
               <field name="vat_adjustment_reason" readonly="state == 'posted'"/>
               <field name="vat_vehicle_info" readonly="state == 'posted'"/>
-              <field name="vat_supplier_document_number" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>
-              <field name="vat_supplier_document_date" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>
-              <field name="vat_supplier_document_file" filename="vat_supplier_document_filename" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>
+              <field name="vat_supplier_document_number" readonly="state == 'posted'" invisible="move_type != 'in_invoice'"/>
+              <field name="vat_supplier_document_date" readonly="state == 'posted'" invisible="move_type != 'in_invoice'"/>
+              <field name="vat_supplier_document_file" filename="vat_supplier_document_filename" readonly="state == 'posted'" invisible="move_type != 'in_invoice'"/>
               <field name="vat_supplier_document_filename" invisible="1"/>
             </group>
             <group>
@@ -48,6 +78,7 @@
               <field name="vat_vds_reverse_charge" readonly="state == 'posted'"/>
               <field name="vat_input_credit_status" readonly="state == 'posted'"/>
               <field name="vat_import_declaration_id" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>
+              <field name="vat_return_picking_ids" widget="many2many_tags" readonly="1" invisible="move_type != 'in_refund' or not vat_return_picking_ids"/>
               <field name="vat_export_reference" invisible="vat_supply_type not in ('zero', 'export')"/>
               <field name="vat_import_bill_of_entry" invisible="vat_supply_type != 'import'"/>
               <field name="vat_import_bill_date" invisible="vat_supply_type != 'import'"/>
@@ -82,6 +113,20 @@
             </list>
           </field>
         </page>
+      </xpath>
+      <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='quantity']" position="attributes">
+        <attribute name="column_invisible">parent.move_type == 'in_refund'</attribute>
+      </xpath>
+      <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='quantity']" position="after">
+        <field name="vat_po_quantity"
+               string="Quantity"
+               column_invisible="parent.move_type != 'in_refund'"
+               readonly="parent.state == 'posted' or purchase_line_id"
+               force_save="1"/>
+        <field name="quantity"
+               string="Return Qty"
+               column_invisible="parent.move_type != 'in_refund'"
+               readonly="parent.state == 'posted'"/>
       </xpath>
       <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="after">
         <field name="vat_input_credit_status" optional="hide"/>

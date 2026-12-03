@@ -1,7 +1,8 @@
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
 from .attachment_guard import NON_ASSET_ATTACHMENT_DOMAIN, ensure_non_asset_attachments
 
 
@@ -37,6 +38,78 @@ class AccountMoveLine(models.Model):
         ('full', 'Full Credit'), ('deferred', 'Deferred Credit'), ('non_creditable', 'Non-creditable'),
     ], string='Capital Asset Credit Treatment', default='full')
     vat_deferred_months = fields.Integer(string='Deferred Credit Months', default=1)
+    vat_po_quantity = fields.Float(string='Ordered / Source Quantity', digits='Product Unit', copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        move_ids = [
+            vals.get('move_id')
+            for vals in vals_list
+            if vals.get('move_id') and 'vat_po_quantity' not in vals
+        ]
+        refund_move_ids = set(
+            self.env['account.move'].browse(move_ids).filtered(lambda m: m.move_type == 'in_refund').ids
+        ) if move_ids else set()
+        for vals in vals_list:
+            if 'vat_po_quantity' not in vals and vals.get('move_id') in refund_move_ids:
+                qty = vals.get('quantity', 0.0) or 0.0
+                if qty > 0:
+                    vals['vat_po_quantity'] = qty
+        return super().create(vals_list)
+
+    @api.depends('display_type')
+    def _compute_quantity(self):
+        in_refund_lines = self.filtered(lambda line: line.move_id.move_type == 'in_refund')
+        other_lines = self - in_refund_lines
+        if other_lines:
+            super(AccountMoveLine, other_lines)._compute_quantity()
+        for line in in_refund_lines:
+            if line.display_type == 'product':
+                line.quantity = line.quantity or 0.0
+            else:
+                line.quantity = False
+
+    def _validate_vat_return_qty_bounds(self):
+        """Ensure in_refund line Return Qty is within [0, Quantity]."""
+        rounding = (self.product_uom_id and self.product_uom_id.rounding) or 0.0001
+        if float_compare(self.vat_po_quantity or 0.0, 0.0, precision_rounding=rounding) < 0:
+            raise ValidationError(_('Quantity cannot be negative.'))
+        if float_compare(self.quantity or 0.0, 0.0, precision_rounding=rounding) < 0:
+            raise ValidationError(_('Return Qty cannot be less than 0.'))
+        if float_compare(self.quantity or 0.0, self.vat_po_quantity or 0.0, precision_rounding=rounding) > 0:
+            raise ValidationError(_(
+                'Return Qty (%(ret)s) cannot exceed Quantity (%(qty)s) for %(prod)s.',
+                ret=self.quantity,
+                qty=self.vat_po_quantity,
+                prod=self.product_id.display_name or self.name or _('this line'),
+            ))
+
+    @api.constrains('quantity', 'vat_po_quantity', 'display_type')
+    def _check_vat_return_quantity(self):
+        for line in self:
+            if (line.move_id.move_type != 'in_refund'
+                    or line.display_type not in (False, 'product')
+                    or not line.product_id):
+                continue
+            line._validate_vat_return_qty_bounds()
+
+    @api.onchange('quantity', 'vat_po_quantity')
+    def _onchange_vat_return_quantity(self):
+        for line in self:
+            if (line.move_id.move_type != 'in_refund'
+                    or line.display_type not in (False, 'product')
+                    or not line.product_id):
+                continue
+            rounding = (line.product_uom_id and line.product_uom_id.rounding) or 0.0001
+            if float_compare(line.quantity or 0.0, 0.0, precision_rounding=rounding) < 0:
+                raise ValidationError(_('Return Qty cannot be less than 0.'))
+            if (float_compare(line.vat_po_quantity or 0.0, 0.0, precision_rounding=rounding) > 0
+                    and float_compare(line.quantity or 0.0, line.vat_po_quantity or 0.0, precision_rounding=rounding) > 0):
+                raise ValidationError(_(
+                    'Return Qty (%(ret)s) cannot exceed Quantity (%(qty)s).',
+                    ret=line.quantity,
+                    qty=line.vat_po_quantity,
+                ))
 
     def _uses_hs_tariff_assessment(self):
         """Whether this purchase line carries an import-duty assessment.
@@ -192,6 +265,21 @@ class AccountMovePurchaseCompliance(models.Model):
     vat_supplier_document_date = fields.Date(string='Supplier Mushak / Challan Date', copy=False)
     vat_supplier_document_file = fields.Binary(string='Supplier Mushak / Challan Copy', copy=False)
     vat_supplier_document_filename = fields.Char(string='Supplier Mushak / Challan Filename', copy=False)
+    vat_purchase_order_id = fields.Many2one(
+        'purchase.order',
+        string='Purchase Order (Supplier Challan Ref)',
+        copy=False,
+        ondelete='restrict',
+    )
+    vat_return_picking_ids = fields.Many2many(
+        'stock.picking',
+        'zsl_vat_move_return_picking_rel',
+        'move_id',
+        'picking_id',
+        string='Return Deliveries',
+        copy=False,
+        readonly=True,
+    )
     vat_supplier_document_id = fields.Many2one(
         'ir.attachment',
         string='Supplier Mushak / Challan Copy (Legacy)',
@@ -256,6 +344,81 @@ class AccountMovePurchaseCompliance(models.Model):
                 if move.vat_vds_reverse_charge else 0.0
             )
 
+    def _reset_vat_po_data(self):
+        """Clear PO-sourced lines and supplier challan metadata on debit notes."""
+        self.invoice_line_ids = [Command.clear()]
+        self.vat_original_move_id = False
+        self.vat_supplier_document_number = False
+        self.vat_supplier_document_date = False
+        self.vat_supplier_document_file = False
+        self.vat_supplier_document_filename = False
+
+    def _sync_supplier_metadata_from_po(self, po):
+        """Auto-fill supplier Mushak/challan metadata from the PO's bill or PO fallback."""
+        bills = po.invoice_ids.filtered(lambda m: m.move_type == 'in_invoice' and m.state != 'cancel')
+        source_bill = (bills.filtered(lambda m: m.state == 'posted') or bills)[:1]
+        po_date = po.date_order.date() if po.date_order else fields.Date.context_today(self)
+        if source_bill:
+            self.vat_original_move_id = source_bill.id
+            self.vat_supplier_document_number = (
+                source_bill.vat_supplier_document_number
+                or source_bill.vat_mushak_number
+                or source_bill.name
+                or po.name
+            )
+            self.vat_supplier_document_date = (
+                source_bill.vat_supplier_document_date
+                or source_bill.invoice_date
+                or po_date
+            )
+            self.vat_supplier_document_file = source_bill.vat_supplier_document_file or False
+            self.vat_supplier_document_filename = source_bill.vat_supplier_document_filename or False
+            return
+        self.vat_original_move_id = False
+        self.vat_supplier_document_number = po.name
+        self.vat_supplier_document_date = po_date
+        self.vat_supplier_document_file = False
+        self.vat_supplier_document_filename = False
+
+    @api.onchange('vat_purchase_order_id')
+    def _onchange_vat_purchase_order_id(self):
+        """Load PO lines and supplier challan metadata onto Vendor Debit Notes."""
+        for move in self:
+            if move.move_type != 'in_refund':
+                continue
+            po = move.vat_purchase_order_id
+            if not po:
+                move._reset_vat_po_data()
+                continue
+            if po.currency_id and move.currency_id != po.currency_id:
+                move.currency_id = po.currency_id
+            if po.fiscal_position_id:
+                move.fiscal_position_id = po.fiscal_position_id
+            move.invoice_origin = po.name
+            move.invoice_line_ids = [Command.clear()]
+            new_lines = self.env['account.move.line']
+            for po_line in po.order_line:
+                line_vals = po_line._prepare_account_move_line(move=move)
+                if po_line.display_type in (False, 'product'):
+                    line_vals['vat_po_quantity'] = po_line.product_qty
+                    line_vals['quantity'] = 0.0
+                new_lines += self.env['account.move.line'].new(line_vals)
+            move.invoice_line_ids = new_lines
+            for inv_line in move.invoice_line_ids:
+                if inv_line.display_type in (False, 'product'):
+                    inv_line.quantity = 0.0
+            move._sync_supplier_metadata_from_po(po)
+
+    @api.onchange('partner_id')
+    def _onchange_partner_reset_vat_po(self):
+        """Clear selected PO, lines, and supplier metadata when Vendor changes on Debit Notes."""
+        for move in self:
+            if move.move_type != 'in_refund':
+                continue
+            if move.vat_purchase_order_id or move.invoice_line_ids or move.vat_original_move_id:
+                move.vat_purchase_order_id = False
+                move._reset_vat_po_data()
+
     @api.onchange('partner_id', 'invoice_line_ids')
     def _onchange_vat_reverse_charge_rate(self):
         for move in self:
@@ -282,15 +445,175 @@ class AccountMovePurchaseCompliance(models.Model):
             for line in assessed_lines:
                 line.write(line._vat_import_duty_values())
 
+    def _validate_in_refund_return_quantities(self):
+        """Validate Return Qty bounds and ensure at least one returned line before posting."""
+        for move in self.filtered(lambda item: item.move_type == 'in_refund'):
+            product_lines = move.invoice_line_ids.filtered(
+                lambda line: line.display_type in (False, 'product') and line.product_id
+            )
+            if not product_lines:
+                continue
+            has_return_qty = False
+            for line in product_lines:
+                line._validate_vat_return_qty_bounds()
+                rounding = (line.product_uom_id and line.product_uom_id.rounding) or 0.0001
+                if float_compare(line.quantity or 0.0, 0.0, precision_rounding=rounding) > 0:
+                    has_return_qty = True
+            if not has_return_qty:
+                raise ValidationError(_('Enter a Return Qty greater than 0 for at least one product before confirming this purchase return.'))
+
+    def _finalize_return_picking(self, picking):
+        """Mark planned return move quantities as done and validate the picking."""
+        for sm in picking.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+            if not sm.quantity:
+                sm.quantity = sm.product_uom_qty
+            sm.picked = True
+        picking.with_context(skip_backorder=True).button_validate()
+
+    def _create_receipt_returns_for_move(self, move, remaining_by_line):
+        """Create and validate standard stock.return.picking transfers from linked PO receipts."""
+        created_pickings = self.env['stock.picking']
+        po = move.vat_purchase_order_id
+        if not po:
+            return created_pickings
+        done_receipts = po.picking_ids.filtered(
+            lambda p: p.state == 'done' and p.picking_type_id.code == 'incoming'
+        ).sorted('id', reverse=True)
+        for receipt in done_receipts:
+            if not any(qty > 0 for qty in remaining_by_line.values()):
+                break
+            wizard = self.env['stock.return.picking'].with_context(
+                active_id=receipt.id,
+                active_ids=receipt.ids,
+                active_model='stock.picking',
+            ).create({'picking_id': receipt.id})
+            has_selected = False
+            for wiz_line in wizard.product_return_moves:
+                src_move = wiz_line.move_id
+                returned_done = sum(
+                    rm.quantity
+                    for rm in src_move.returned_move_ids.filtered(lambda m: m.state == 'done')
+                )
+                available_to_return = max(0.0, (src_move.quantity or 0.0) - returned_done)
+                if float_compare(available_to_return, 0.0, precision_rounding=src_move.product_uom.rounding or 0.0001) <= 0:
+                    continue
+                for inv_line in move.invoice_line_ids.filtered(lambda l: l.id in remaining_by_line and remaining_by_line[l.id] > 0):
+                    matches_po_line = src_move.purchase_line_id and inv_line.purchase_line_id == src_move.purchase_line_id
+                    matches_product = not src_move.purchase_line_id and inv_line.product_id == wiz_line.product_id
+                    if not (matches_po_line or matches_product):
+                        continue
+                    rem_in_move_uom = inv_line.product_uom_id._compute_quantity(
+                        remaining_by_line[inv_line.id], src_move.product_uom
+                    )
+                    take_in_move_uom = min(rem_in_move_uom, available_to_return)
+                    if float_compare(take_in_move_uom, 0.0, precision_rounding=src_move.product_uom.rounding or 0.0001) <= 0:
+                        continue
+                    wiz_line.quantity = (wiz_line.quantity or 0.0) + take_in_move_uom
+                    available_to_return -= take_in_move_uom
+                    taken_in_inv_uom = src_move.product_uom._compute_quantity(
+                        take_in_move_uom, inv_line.product_uom_id
+                    )
+                    remaining_by_line[inv_line.id] = max(0.0, remaining_by_line[inv_line.id] - taken_in_inv_uom)
+                    has_selected = True
+                    if float_compare(available_to_return, 0.0, precision_rounding=src_move.product_uom.rounding or 0.0001) <= 0:
+                        break
+            if not has_selected:
+                continue
+            return_picking = wizard._create_return()
+            return_picking.origin = move.name
+            if move.vat_unit_id and not return_picking.vat_unit_id:
+                return_picking.vat_unit_id = move.vat_unit_id.id
+            self._finalize_return_picking(return_picking)
+            created_pickings |= return_picking
+        return created_pickings
+
+    def _create_direct_return_picking_for_move(self, move, remaining_by_line):
+        """Create and validate an outgoing return picking when no receipt covers the returned qty."""
+        lines_to_ship = move.invoice_line_ids.filtered(
+            lambda l: l.id in remaining_by_line
+            and float_compare(remaining_by_line[l.id], 0.0, precision_rounding=(l.product_uom_id.rounding or 0.0001)) > 0
+        )
+        if not lines_to_ship:
+            return self.env['stock.picking']
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', move.company_id.id)], limit=1)
+        if not warehouse:
+            raise ValidationError(_('Configure a warehouse for company %s before returning inventory.') % move.company_id.display_name)
+        picking_type = warehouse.in_type_id.return_picking_type_id or warehouse.out_type_id
+        src_loc = picking_type.default_location_src_id or warehouse.lot_stock_id
+        dest_loc = (
+            move.partner_id.property_stock_supplier
+            or self.env.ref('stock.stock_location_suppliers', raise_if_not_found=False)
+            or picking_type.default_location_dest_id
+        )
+        move_vals = []
+        for line in lines_to_ship:
+            vals = {
+                'product_id': line.product_id.id,
+                'product_uom_qty': remaining_by_line[line.id],
+                'product_uom': line.product_uom_id.id,
+                'location_id': src_loc.id,
+                'location_dest_id': dest_loc.id,
+                'picking_type_id': picking_type.id,
+                'warehouse_id': warehouse.id,
+                'company_id': move.company_id.id,
+                'partner_id': move.partner_id.id,
+                'origin': move.name,
+            }
+            if line.purchase_line_id:
+                vals['purchase_line_id'] = line.purchase_line_id.id
+            move_vals.append((0, 0, vals))
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': picking_type.id,
+            'partner_id': move.partner_id.id,
+            'location_id': src_loc.id,
+            'location_dest_id': dest_loc.id,
+            'origin': move.name,
+            'company_id': move.company_id.id,
+            'vat_unit_id': move.vat_unit_id.id if move.vat_unit_id else False,
+            'move_ids': move_vals,
+        })
+        picking.action_confirm()
+        picking.action_assign()
+        self._finalize_return_picking(picking)
+        return picking
+
+    def _vat_create_and_validate_return_pickings(self):
+        """Execute standard Odoo return stock pickings when confirming in_refund debit notes."""
+        for move in self.filtered(
+            lambda m: m.move_type == 'in_refund'
+            and m.state == 'posted'
+            and not m.vat_return_picking_ids.filtered(lambda p: p.state != 'cancel')
+        ):
+            storable_lines = move.invoice_line_ids.filtered(
+                lambda l: l.display_type in (False, 'product')
+                and l.product_id.is_storable
+                and float_compare(l.quantity or 0.0, 0.0, precision_rounding=(l.product_uom_id.rounding or 0.0001)) > 0
+            )
+            if not storable_lines:
+                continue
+            remaining_by_line = {line.id: line.quantity for line in storable_lines}
+            clean_ctx = {k: v for k, v in move.env.context.items() if not k.startswith('default_')}
+            clean_move = move.with_env(move.env(context=clean_ctx))
+            created_pickings = clean_move._create_receipt_returns_for_move(clean_move, remaining_by_line)
+            created_pickings |= clean_move._create_direct_return_picking_for_move(clean_move, remaining_by_line)
+            if created_pickings:
+                move.vat_return_picking_ids = [Command.set(created_pickings.ids)]
+
     def action_post(self):
-        # Freeze the assessed duty values before the parent posting flow
-        # computes VAT totals and makes the accounting document immutable.
+        # Validate Return Qty bounds and freeze assessed duty values before posting.
+        self._validate_in_refund_return_quantities()
         self._snapshot_vat_import_duties()
-        return super().action_post()
+        res = super().action_post()
+        self._vat_create_and_validate_return_pickings()
+        return res
 
     def _vat_validate_purchase_compliance(self):
         for move in self.filtered(lambda item: item.move_type in ('in_invoice', 'in_refund')):
             taxable_lines = move.invoice_line_ids.filtered(lambda line: line.display_type == 'product' and line.product_id)
+            if move.move_type == 'in_refund':
+                returned = taxable_lines.filtered(lambda line: (line.quantity or 0.0) > 0)
+                if returned:
+                    taxable_lines = returned
             if not taxable_lines:
                 continue
             if move.vat_supply_type == 'import' and not (move.vat_import_bill_of_entry and move.vat_import_bill_date):
