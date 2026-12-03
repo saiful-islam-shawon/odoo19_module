@@ -2,6 +2,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from .attachment_guard import NON_ASSET_ATTACHMENT_DOMAIN, ensure_non_asset_attachments
 
 
 INPUT_CREDIT_STATUS = [
@@ -189,7 +190,15 @@ class AccountMovePurchaseCompliance(models.Model):
 
     vat_supplier_document_number = fields.Char(string='Supplier Mushak 6.3 / Challan No.', copy=False)
     vat_supplier_document_date = fields.Date(string='Supplier Mushak / Challan Date', copy=False)
-    vat_supplier_document_id = fields.Many2one('ir.attachment', string='Supplier Mushak / Challan Copy', copy=False, ondelete='restrict')
+    vat_supplier_document_file = fields.Binary(string='Supplier Mushak / Challan Copy', copy=False)
+    vat_supplier_document_filename = fields.Char(string='Supplier Mushak / Challan Filename', copy=False)
+    vat_supplier_document_id = fields.Many2one(
+        'ir.attachment',
+        string='Supplier Mushak / Challan Copy (Legacy)',
+        copy=False,
+        ondelete='set null',
+        domain=NON_ASSET_ATTACHMENT_DOMAIN,
+    )
     vat_import_declaration_id = fields.Many2one('vat.import.declaration', string='Import Declaration', copy=False, ondelete='restrict')
     vat_reverse_charge_rate = fields.Float(string='Reverse Charge VAT Rate %')
     vat_reverse_charge_amount = fields.Monetary(compute='_compute_vat_reverse_charge', store=True, currency_field='currency_id')
@@ -296,18 +305,20 @@ class AccountMovePurchaseCompliance(models.Model):
                 if not (product.hs_code_id or product.vat_hs_code_id):
                     raise ValidationError(_('%s has no HS/service code.') % product.display_name)
                 if (line.vat_input_credit_status in ('creditable', 'partial')
-                        and not move.vat_supplier_document_id
+                        and not (move.vat_supplier_document_file or move.vat_supplier_document_id)
                         and move.partner_id.vat_registration_status == 'registered'
                         and move.vat_supply_type != 'import'):
                     raise ValidationError(_('Attach the supplier Mushak/challan copy before claiming input VAT.'))
             if move.move_type == 'in_refund':
-                if not (move.reversed_entry_id or move.vat_original_move_id):
-                    raise ValidationError(_('A purchase return/debit note must reference the original purchase bill.'))
                 if not move.vat_adjustment_reason:
                     raise ValidationError(_('Enter the reason for the purchase return/debit note.'))
             if (move.vat_is_unregistered_purchase or move.vat_is_imported_service) and move.vat_vds_reverse_charge:
                 if move.vat_reverse_charge_rate <= 0:
                     raise ValidationError(_('Set a positive reverse-charge VAT rate for this purchase.'))
+
+    @api.constrains('vat_supplier_document_id')
+    def _check_vat_supplier_document_attachment(self):
+        ensure_non_asset_attachments(self, ('vat_supplier_document_id',))
 
     def _vat_create_capital_credit_schedules(self):
         Schedule = self.env['vat.capital.credit.schedule']
@@ -348,7 +359,15 @@ class VatImportDeclaration(models.Model):
     at_amount = fields.Monetary(string='Advance Tax (AT)', currency_field='currency_id')
     ait_amount = fields.Monetary(string='AIT', currency_field='currency_id')
     customs_payment_reference = fields.Char(string='Customs Payment / Challan Reference')
-    customs_evidence_id = fields.Many2one('ir.attachment', string='Bill of Entry / Customs Evidence', ondelete='restrict')
+    customs_evidence_file = fields.Binary(string='Bill of Entry / Customs Evidence', copy=False)
+    customs_evidence_filename = fields.Char(string='Bill of Entry / Customs Evidence Filename', copy=False)
+    customs_evidence_id = fields.Many2one(
+        'ir.attachment',
+        string='Bill of Entry / Customs Evidence (Legacy)',
+        copy=False,
+        ondelete='set null',
+        domain=NON_ASSET_ATTACHMENT_DOMAIN,
+    )
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Confirmed'), ('cancelled', 'Cancelled')], default='draft', tracking=True)
     currency_id = fields.Many2one(related='company_id.currency_id')
 
@@ -356,6 +375,10 @@ class VatImportDeclaration(models.Model):
         'UNIQUE(company_id, bill_of_entry_number)',
         'Bill of Entry number must be unique per company.',
     )
+
+    @api.constrains('customs_evidence_id')
+    def _check_customs_evidence_attachment(self):
+        ensure_non_asset_attachments(self, ('customs_evidence_id',))
 
     @api.constrains('assessable_value', 'cd_amount', 'rd_amount', 'sd_amount', 'vat_amount', 'at_amount', 'ait_amount')
     def _check_import_amounts(self):
@@ -365,7 +388,7 @@ class VatImportDeclaration(models.Model):
 
     def action_confirm(self):
         for record in self:
-            if not record.customs_evidence_id:
+            if not (record.customs_evidence_file or record.customs_evidence_id):
                 raise UserError(_('Attach the Bill of Entry/customs evidence before confirmation.'))
             if not (record.purchase_order_id or record.vendor_bill_id or record.landed_cost_id):
                 raise UserError(_('Link the import to a purchase order, vendor bill, or landed cost.'))
@@ -378,10 +401,15 @@ class VatImportDeclaration(models.Model):
                 record.landed_cost_id.write({'vat_import_reference': record.bill_of_entry_number, 'vat_unit_id': record.unit_id.id})
                 existing_types = record.landed_cost_id.vat_creditable_tax_line_ids.mapped('tax_type')
                 values = []
+                evidence_vals = {
+                    'evidence_file': record.customs_evidence_file,
+                    'evidence_filename': record.customs_evidence_filename,
+                    'evidence_id': record.customs_evidence_id.id,
+                }
                 if record.vat_amount and 'vat' not in existing_types:
-                    values.append((0, 0, {'tax_type': 'vat', 'amount': record.vat_amount, 'bill_of_entry': record.bill_of_entry_number, 'evidence_id': record.customs_evidence_id.id}))
+                    values.append((0, 0, {'tax_type': 'vat', 'amount': record.vat_amount, 'bill_of_entry': record.bill_of_entry_number, **evidence_vals}))
                 if record.at_amount and 'at' not in existing_types:
-                    values.append((0, 0, {'tax_type': 'at', 'amount': record.at_amount, 'bill_of_entry': record.bill_of_entry_number, 'evidence_id': record.customs_evidence_id.id}))
+                    values.append((0, 0, {'tax_type': 'at', 'amount': record.at_amount, 'bill_of_entry': record.bill_of_entry_number, **evidence_vals}))
                 if values:
                     record.landed_cost_id.write({'vat_creditable_tax_line_ids': values})
             record.name = record.name if record.name != _('New') else self.env['ir.sequence'].next_by_code('zsl_vat.import_declaration') or _('New')

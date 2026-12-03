@@ -1,7 +1,7 @@
 {
     'name': 'ZSL Bangladesh VAT Management',
     'summary': 'Mushak, VAT books, VDS and monthly VAT return for Bangladesh',
-    'version': '19.0.1.4.13',
+    'version': '19.0.1.4.14',
     'category': 'Accounting/Localizations',
     'author': 'Zencore Solutions Ltd.',
     'license': 'LGPL-3',
@@ -27,6 +27,8 @@
         'views/vat_return_views.xml',
         'views/registration_views.xml',
         'views/product_partner_views.xml',
+        'report/mushak_67_report.xml',
+        'report/mushak_68_report.xml',
         'views/account_move_views.xml',
         'views/stock_views.xml',
         'views/vat_stock_compliance_views.xml',
@@ -47,8 +49,6 @@
         'report/mushak_64_report.xml',
         'report/mushak_65_report.xml',
         'report/mushak_66_report.xml',
-        'report/mushak_67_report.xml',
-        'report/mushak_68_report.xml',
         # This file updates the 6.3, 6.7 and 6.8 report actions.  It must
         # load only after all three actions exist, otherwise a fresh database
         # attempts to create an unnamed ir.actions.report record.

@@ -148,7 +148,10 @@ class VatBookWizard(models.TransientModel):
 
         qweb_forms = {'purchase': '6.1', 'sales': '6.2'}
         if self.book_type in qweb_forms:
-            return mushak_report_action(self, qweb_forms[self.book_type])
+            action = mushak_report_action(self, qweb_forms[self.book_type])
+            # Close this dialog as soon as the PDF download starts.
+            action['close_on_report_download'] = True
+            return action
         # This renderer fills the prescribed Mushak PDF with live invoice-line
         # values; the legacy QWeb template has only a blank specimen row.
         action = official_mushak_action(self, '6.10')

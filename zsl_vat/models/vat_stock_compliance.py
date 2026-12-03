@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from .attachment_guard import NON_ASSET_ATTACHMENT_DOMAIN, ensure_non_asset_attachments
 from .mushak_report import mushak_report_action
 
 
@@ -33,8 +34,14 @@ class VatImportCreditableTax(models.Model):
     tax_type = fields.Selection([('vat', 'Import VAT'), ('at', 'Advance Tax (AT)')], required=True)
     amount = fields.Monetary(required=True, currency_field='currency_id')
     bill_of_entry = fields.Char()
-    evidence_id = fields.Many2one('ir.attachment', ondelete='restrict')
+    evidence_file = fields.Binary(string='Evidence')
+    evidence_filename = fields.Char(string='Evidence Filename')
+    evidence_id = fields.Many2one('ir.attachment', string='Evidence (Legacy)', ondelete='set null', domain=NON_ASSET_ATTACHMENT_DOMAIN)
     currency_id = fields.Many2one(related='landed_cost_id.currency_id')
+
+    @api.constrains('evidence_id')
+    def _check_evidence_attachment(self):
+        ensure_non_asset_attachments(self, ('evidence_id',))
 
 
 class StockLandedCostLine(models.Model):

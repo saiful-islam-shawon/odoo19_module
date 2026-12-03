@@ -1,3 +1,4 @@
+from base64 import b64encode
 from datetime import date
 
 from odoo.exceptions import UserError, ValidationError
@@ -364,3 +365,108 @@ class TestVatWorkflows(TransactionCase):
         })
         self.assertFalse(manual_cert.move_id)
         self.assertAlmostEqual(manual_cert.amount, 23.0, places=2)
+
+    def test_direct_binary_upload_and_non_asset_attachment_guard(self):
+        expense_account = self.env['account.account'].search([
+            ('company_ids', 'in', self.company.id), ('account_type', '=', 'expense'),
+        ], limit=1)
+        self.assertTrue(expense_account)
+        vendor = self.env['res.partner'].create({
+            'name': 'Direct Upload Vendor',
+            'vat_bin': '9876543210987',
+            'vat_registration_status': 'registered',
+        })
+        hs_code = self.env['zencore.hs.code'].create({
+            'hscode': '9403.70.00',
+            'tariff_description': 'Upload test item',
+            'vat': 0.15,
+        })
+        product = self.env['product.product'].create({
+            'name': 'Upload Test Goods', 'type': 'consu', 'hs_code_id': hs_code.id,
+        })
+        sample_pdf = b64encode(b'%PDF-1.4\n%Test\n')
+
+        # 1. System/web asset attachments must be rejected on legacy Many2one fields.
+        asset_att = self.env['ir.attachment'].create({
+            'name': 'web.assets_web.min.js',
+            'url': '/web/assets/test/web.assets_web.min.js',
+            'res_model': 'ir.ui.view',
+            'public': True,
+            'raw': b'console.log(1);',
+            'mimetype': 'application/javascript',
+        })
+        with self.assertRaises(ValidationError):
+            self.env['account.move'].create({
+                'move_type': 'in_invoice',
+                'partner_id': vendor.id,
+                'invoice_date': date(2026, 1, 15),
+                'vat_unit_id': self.unit.id,
+                'vat_supplier_document_id': asset_att.id,
+            })
+
+        # 2. Deleting a non-asset attachment linked via legacy field must not fail FK restrict.
+        temp_att = self.env['ir.attachment'].create({
+            'name': 'temp_challan.pdf', 'raw': b'%PDF-1.4\n', 'mimetype': 'application/pdf',
+        })
+        bill_legacy = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': vendor.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'vat_supplier_document_id': temp_att.id,
+        })
+        temp_att.unlink()
+        self.assertFalse(bill_legacy.vat_supplier_document_id)
+
+        # 3. Direct Binary upload on Vendor Bill satisfies compliance check and posts cleanly.
+        bill_direct = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': vendor.id,
+            'invoice_date': date(2026, 1, 15),
+            'vat_unit_id': self.unit.id,
+            'vat_supplier_document_number': 'CH-BIN-001',
+            'vat_supplier_document_date': date(2026, 1, 15),
+            'vat_supplier_document_file': sample_pdf,
+            'vat_supplier_document_filename': 'challan_bin.pdf',
+            'invoice_line_ids': [(0, 0, {
+                'product_id': product.id,
+                'name': product.name,
+                'quantity': 1.0,
+                'price_unit': 1000.0,
+                'account_id': expense_account.id,
+                'tax_ids': [(5, 0, 0)],
+            })],
+        })
+        bill_direct.action_post()
+        self.assertEqual(bill_direct.state, 'posted')
+        self.assertTrue(bill_direct.vat_supplier_document_file)
+
+        # 4. Registration document and certificate enforce direct upload or legacy attachment.
+        manager_group = self.env.ref('zsl_vat.group_vat_manager')
+        self.env.user.write({'group_ids': [(4, manager_group.id)]})
+        with self.assertRaises(ValidationError):
+            self.env['vat.registration.certificate'].create({
+                'company_id': self.company.id,
+                'taxpayer_name': 'Test Co',
+                'bin': '1234567890123',
+                'registration_type': 'vat',
+                'issue_date': date(2026, 1, 1),
+                'effective_date': date(2026, 1, 1),
+                'issuing_authority': 'NBR',
+                'certificate_reference': 'CERT-001',
+                'registered_address': 'Dhaka',
+            })
+        cert = self.env['vat.registration.certificate'].create({
+            'company_id': self.company.id,
+            'taxpayer_name': 'Test Co',
+            'bin': '1234567890123',
+            'registration_type': 'vat',
+            'issue_date': date(2026, 1, 1),
+            'effective_date': date(2026, 1, 1),
+            'issuing_authority': 'NBR',
+            'certificate_reference': 'CERT-002',
+            'registered_address': 'Dhaka',
+            'original_pdf_file': sample_pdf,
+            'original_pdf_filename': 'nbr_cert.pdf',
+        })
+        self.assertTrue(cert.original_pdf_file)

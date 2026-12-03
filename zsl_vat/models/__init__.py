@@ -1,3 +1,4 @@
+from . import attachment_guard
 from . import vat_master
 from . import vat_transaction
 from . import product

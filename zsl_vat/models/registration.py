@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from .attachment_guard import NON_ASSET_ATTACHMENT_DOMAIN, ensure_non_asset_attachments
 from .mushak_report import mushak_report_action
 
 
@@ -151,7 +152,7 @@ class VatRegistrationApplication(models.Model):
                 missing.append(_('trade licence number'))
             if not record.authorised_person_ids:
                 missing.append(_('at least one authorised person'))
-            if not record.document_ids.filtered('attachment_id'):
+            if not record.document_ids.filtered(lambda doc: doc.attachment_file or doc.attachment_id):
                 missing.append(_('filing evidence attachment'))
             if missing:
                 raise UserError(_('Complete Mushak 2.1 before approval: %s.') % ', '.join(missing))
@@ -285,7 +286,18 @@ class VatRegistrationAuthorisedPerson(models.Model):
     email = fields.Char()
     address = fields.Text()
     purpose = fields.Char()
-    authorisation_attachment_id = fields.Many2one('ir.attachment', string='Authorisation Evidence', ondelete='restrict')
+    authorisation_file = fields.Binary(string='Authorisation Evidence')
+    authorisation_filename = fields.Char(string='Authorisation Evidence Filename')
+    authorisation_attachment_id = fields.Many2one(
+        'ir.attachment',
+        string='Authorisation Evidence (Legacy)',
+        ondelete='set null',
+        domain=NON_ASSET_ATTACHMENT_DOMAIN,
+    )
+
+    @api.constrains('authorisation_attachment_id')
+    def _check_authorisation_attachment(self):
+        ensure_non_asset_attachments(self, ('authorisation_attachment_id',))
 
 
 class VatRegistrationDocument(models.Model):
@@ -297,8 +309,29 @@ class VatRegistrationDocument(models.Model):
         ('trade_license', 'Trade Licence'), ('rjsc', 'RJSC Document'), ('etin', 'e-TIN Certificate'),
         ('bida', 'BIDA Document'), ('bank', 'Bank Evidence'), ('other', 'Other'),
     ], required=True)
-    attachment_id = fields.Many2one('ir.attachment', required=True, ondelete='restrict')
+    attachment_file = fields.Binary(string='Filing Evidence File')
+    attachment_filename = fields.Char(string='Filing Evidence Filename')
+    attachment_id = fields.Many2one('ir.attachment', required=False, ondelete='set null', domain=NON_ASSET_ATTACHMENT_DOMAIN)
     reference = fields.Char()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._check_document_attachment()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'attachment_file' in vals or 'attachment_id' in vals:
+            self._check_document_attachment()
+        return res
+
+    @api.constrains('attachment_file', 'attachment_id')
+    def _check_document_attachment(self):
+        ensure_non_asset_attachments(self, ('attachment_id',))
+        for record in self:
+            if not (record.attachment_file or record.attachment_id):
+                raise ValidationError(_('Upload a filing evidence document.'))
 
 
 class VatRegistrationCertificate(models.Model):
@@ -318,18 +351,34 @@ class VatRegistrationCertificate(models.Model):
     issuing_authority = fields.Char(required=True)
     certificate_reference = fields.Char(required=True)
     registered_address = fields.Text(required=True)
-    original_pdf_id = fields.Many2one('ir.attachment', string='Original NBR PDF', required=True, ondelete='restrict')
+    original_pdf_file = fields.Binary(string='Original NBR PDF')
+    original_pdf_filename = fields.Char(string='Original NBR PDF Filename')
+    original_pdf_id = fields.Many2one(
+        'ir.attachment',
+        string='Original NBR PDF (Legacy)',
+        required=False,
+        ondelete='set null',
+        domain=NON_ASSET_ATTACHMENT_DOMAIN,
+    )
     replaces_id = fields.Many2one('vat.registration.certificate', string='Replaces', ondelete='restrict')
     replaced_by_id = fields.Many2one('vat.registration.certificate', string='Replaced By', readonly=True)
     state = fields.Selection([('active', 'Active'), ('replaced', 'Replaced')], default='active', required=True, readonly=True)
     issuer_id = fields.Many2one('res.users', default=lambda self: self.env.user, readonly=True)
     bin_mismatch = fields.Boolean(compute='_compute_bin_mismatch', store=True)
 
+    @api.constrains('original_pdf_file', 'original_pdf_id')
+    def _check_original_pdf_attachment(self):
+        ensure_non_asset_attachments(self, ('original_pdf_id',))
+        for record in self:
+            if not (record.original_pdf_file or record.original_pdf_id):
+                raise ValidationError(_('Upload the original NBR PDF certificate.'))
+
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.user.has_group('zsl_vat.group_vat_manager'):
             raise UserError(_('Only a VAT Manager may upload or replace an NBR certificate.'))
         records = super().create(vals_list)
+        records._check_original_pdf_attachment()
         for record in records:
             if not record.bin.isdigit() or len(record.bin) != 13:
                 raise ValidationError(_('Certificate BIN must contain exactly 13 digits.'))
@@ -338,6 +387,12 @@ class VatRegistrationCertificate(models.Model):
             if record.replaces_id:
                 record.replaces_id.write({'state': 'replaced', 'replaced_by_id': record.id})
         return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'original_pdf_file' in vals or 'original_pdf_id' in vals:
+            self._check_original_pdf_attachment()
+        return res
 
     @api.depends('bin', 'company_id.vat_bin')
     def _compute_bin_mismatch(self):

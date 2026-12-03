@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from .attachment_guard import NON_ASSET_ATTACHMENT_DOMAIN, ensure_non_asset_attachments
 from .mushak_report import mushak_report_action
 
 
@@ -14,8 +15,20 @@ class StockPicking(models.Model):
     vat_delivery_confirmed = fields.Boolean(string='Delivery Confirmed', copy=False)
     vat_delivery_confirmation_date = fields.Datetime(string='Delivery Confirmation Date', copy=False)
     vat_delivery_receiver = fields.Char(string='Received By', copy=False)
-    vat_delivery_evidence_id = fields.Many2one('ir.attachment', string='Delivery Evidence', copy=False, ondelete='restrict')
+    vat_delivery_evidence_file = fields.Binary(string='Delivery Evidence', copy=False)
+    vat_delivery_evidence_filename = fields.Char(string='Delivery Evidence Filename', copy=False)
+    vat_delivery_evidence_id = fields.Many2one(
+        'ir.attachment',
+        string='Delivery Evidence (Legacy)',
+        copy=False,
+        ondelete='set null',
+        domain=NON_ASSET_ATTACHMENT_DOMAIN,
+    )
     vat_remarks = fields.Text(string='VAT Remarks')
+
+    @api.constrains('vat_delivery_evidence_id')
+    def _check_vat_delivery_evidence_attachment(self):
+        ensure_non_asset_attachments(self, ('vat_delivery_evidence_id',))
     vat_transfer_value = fields.Monetary(compute='_compute_vat_transfer_amounts', currency_field='currency_id', string='Value Excl. Tax')
     vat_transfer_tax_amount = fields.Monetary(compute='_compute_vat_transfer_amounts', currency_field='currency_id', string='Applicable Tax')
     currency_id = fields.Many2one(related='company_id.currency_id')

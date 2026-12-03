@@ -20,7 +20,8 @@
               <field name="tax_type"/>
               <field name="amount"/>
               <field name="bill_of_entry"/>
-              <field name="evidence_id"/>
+              <field name="evidence_file" filename="evidence_filename"/>
+              <field name="evidence_filename" column_invisible="1"/>
             </list>
           </field>
           <group class="oe_subtotal_footer">

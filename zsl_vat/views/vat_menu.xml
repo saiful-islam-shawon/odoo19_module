@@ -61,10 +61,10 @@
     <field name="context">{'default_book_type': 'invoice'}</field>
   </record>
   <record id="action_vat_print_credit_note" model="ir.actions.act_window">
-    <field name="name">Mushak 6.7 Credit Notes</field><field name="res_model">account.move</field><field name="view_mode">list,form</field><field name="domain">[('move_type', '=', 'out_refund'), ('state', '=', 'posted')]</field>
+    <field name="name">Mushak 6.7 Credit Notes</field><field name="res_model">account.move</field><field name="view_mode">list,form</field><field name="domain">[('move_type', '=', 'out_refund'), ('state', '=', 'posted')]</field><field name="context">{'default_move_type': 'out_refund'}</field>
   </record>
   <record id="action_vat_print_debit_note" model="ir.actions.act_window">
-    <field name="name">Mushak 6.8 Debit Notes / Purchase Returns</field><field name="res_model">account.move</field><field name="view_mode">list,form</field><field name="domain">[('move_type', '=', 'in_refund'), ('state', '=', 'posted')]</field>
+    <field name="name">Mushak 6.8 Debit Notes / Purchase Returns</field><field name="res_model">account.move</field><field name="view_mode">list,form</field><field name="domain">[('move_type', '=', 'in_refund'), ('state', '=', 'posted')]</field><field name="context">{'default_move_type': 'in_refund'}</field>
   </record>
   <record id="action_vat_print_contract_challan" model="ir.actions.act_window">
     <field name="name">Mushak 6.4 Contract Manufacturing Challans</field><field name="res_model">stock.picking</field><field name="view_mode">list,form</field><field name="domain">[('vat_challan_type', 'in', ('contract_send', 'contract_receive')), ('state', '=', 'done')]</field>
