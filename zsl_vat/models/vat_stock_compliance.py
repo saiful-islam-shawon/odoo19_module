@@ -532,6 +532,15 @@ class VatStockAdjustment(models.Model):
     adjustment_type = fields.Selection([('damage', 'Damage'), ('destruction', 'Destruction'), ('shortage', 'Shortage'), ('sample', 'Sample Issue')], required=True)
     adjustment_date = fields.Date(default=fields.Date.context_today, required=True)
     quantity = fields.Float(required=True)
+    purchase_bill_id = fields.Many2one(
+        'account.move',
+        string='Purchase Bill',
+        domain="[('move_type', '=', 'in_invoice'), ('company_id', '=', company_id), ('state', '!=', 'cancel')]",
+    )
+    purchase_challan_no = fields.Char(string='Purchase Challan No.')
+    purchase_book_sl_no = fields.Char(string='Purchase Book Sl. No.')
+    purchase_value = fields.Monetary(string='Purchase Value', currency_field='currency_id')
+    proposed_value = fields.Monetary(string='Proposed Value', currency_field='currency_id')
     reason = fields.Text(required=True)
     scrap_id = fields.Many2one('stock.scrap', string='Stock Scrap', readonly=True, ondelete='restrict')
     input_vat_reversal = fields.Monetary(string='Input VAT Reversal', currency_field='currency_id')
@@ -542,11 +551,28 @@ class VatStockAdjustment(models.Model):
     approver_id = fields.Many2one('res.users', readonly=True)
     currency_id = fields.Many2one(related='company_id.currency_id')
 
-    @api.constrains('quantity', 'input_vat_reversal')
+    @api.onchange('purchase_bill_id', 'product_id')
+    def _onchange_purchase_bill_id(self):
+        """Auto-fill challan no. and unit purchase value from selected vendor bill."""
+        for record in self:
+            bill = record.purchase_bill_id
+            if not bill:
+                continue
+            record.purchase_challan_no = (
+                bill.vat_supplier_document_number or bill.vat_mushak_number or bill.name or ''
+            )
+            product_lines = bill.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+            matched = product_lines.filtered(lambda l: l.product_id == record.product_id) if record.product_id else product_lines
+            target_line = (matched or product_lines)[:1]
+            if target_line:
+                record.purchase_value = target_line.price_unit
+
+    @api.constrains('quantity', 'input_vat_reversal', 'purchase_value', 'proposed_value')
     def _check_amounts(self):
         for record in self:
-            if record.quantity <= 0 or record.input_vat_reversal < 0:
-                raise ValidationError(_('Quantity must be positive and input VAT reversal cannot be negative.'))
+            if (record.quantity <= 0 or record.input_vat_reversal < 0
+                    or record.purchase_value < 0 or record.proposed_value < 0):
+                raise ValidationError(_('Quantity must be positive and monetary values cannot be negative.'))
 
     def action_approve(self):
         if not self.env.user.has_group('zsl_vat.group_vat_manager'):

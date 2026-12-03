@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <record id="paperformat_mushak_67_portrait" model="report.paperformat">
-        <field name="name">Mushak 6.7 Portrait</field>
+    <record id="paperformat_mushak_67_landscape" model="report.paperformat">
+        <field name="name">Mushak 6.7 Landscape</field>
         <field name="default" eval="False"/>
         <field name="format">A4</field>
-        <field name="orientation">Portrait</field>
+        <field name="orientation">Landscape</field>
         <field name="margin_top">10</field>
         <field name="margin_bottom">10</field>
-        <field name="margin_left">12</field>
-        <field name="margin_right">12</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">0</field>
         <field name="dpi">96</field>
@@ -30,7 +30,7 @@
         <field name="report_file">zsl_vat.report_mushak_67</field>
         <field name="binding_model_id" ref="account.model_account_move"/>
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="paperformat_mushak_67_portrait"/>
+        <field name="paperformat_id" ref="paperformat_mushak_67_landscape"/>
     </record>
 
     <template id="report_mushak_67">
@@ -43,339 +43,323 @@
                                 box-sizing: border-box;
                             }
                             @page {
-                                size: A4 portrait;
-                                margin: 10mm 12mm;
+                                size: A4 landscape;
+                                margin: 10mm 10mm;
                             }
                             body {
                                 margin: 0;
                                 padding: 0;
                             }
                             .mushak-67-page {
-                                font-family: 'Noto Sans Bengali', 'FreeSans', Arial, sans-serif !important;
+                                font-family: 'Noto Sans Bengali', 'Nikosh', 'FreeSans', Arial, sans-serif !important;
                                 color: #000000;
                                 background-color: #ffffff;
                                 width: 100%;
                                 font-size: 8.5pt;
                                 line-height: 1.35;
                             }
-                            .mushak-67-form-code {
-                                width: 100%;
-                                text-align: right;
-                                font-size: 8.5pt;
-                                font-weight: normal;
-                                margin-bottom: 2px;
-                            }
-                            .mushak-67-gov-header {
+                            .mushak-67-header {
+                                position: relative;
                                 width: 100%;
                                 text-align: center;
+                                min-height: 76px;
+                                padding-top: 2px;
                                 margin-bottom: 14px;
                             }
-                            .mushak-67-gov-title {
+                            .mushak-67-copy-left {
+                                position: absolute;
+                                left: 12px;
+                                top: 24px;
+                                -webkit-transform: rotate(-90deg);
+                                transform: rotate(-90deg);
                                 font-size: 9.5pt;
-                                font-weight: bold;
+                                font-weight: normal;
+                                white-space: nowrap;
+                            }
+                            .mushak-67-copy-right {
+                                position: absolute;
+                                right: 12px;
+                                top: 24px;
+                                -webkit-transform: rotate(90deg);
+                                transform: rotate(90deg);
+                                font-size: 9.5pt;
+                                font-weight: normal;
+                                white-space: nowrap;
+                            }
+                            .mushak-67-form-code {
+                                position: absolute;
+                                right: 56px;
+                                top: 36px;
+                                font-size: 9pt;
+                                font-weight: normal;
+                                line-height: 1.3;
+                            }
+                            .mushak-67-gov-title {
+                                font-size: 10pt;
+                                font-weight: normal;
                                 line-height: 1.35;
                             }
                             .mushak-67-nbr-title {
-                                font-size: 8.5pt;
+                                font-size: 10pt;
                                 font-weight: normal;
                                 line-height: 1.35;
-                                margin-top: 2px;
-                            }
-                            .mushak-67-doc-title-block {
-                                width: 100%;
-                                text-align: center;
-                                margin-bottom: 20px;
                             }
                             .mushak-67-doc-title {
-                                font-size: 9.5pt;
+                                font-size: 10pt;
                                 font-weight: bold;
                                 line-height: 1.35;
+                                margin-top: 1px;
                             }
                             .mushak-67-doc-rule {
-                                font-size: 8.5pt;
+                                font-size: 9pt;
                                 font-weight: normal;
                                 line-height: 1.35;
-                                margin-top: 2px;
+                                margin-top: 1px;
                             }
-                            .mushak-67-meta-table,
-                            .mushak-67-meta-table tbody,
-                            .mushak-67-meta-table tr,
-                            .mushak-67-meta-table td,
-                            .mushak-67-submeta-table,
-                            .mushak-67-submeta-table tbody,
-                            .mushak-67-submeta-table tr,
-                            .mushak-67-submeta-table td {
+                            .mushak-67-borderless,
+                            .mushak-67-borderless tbody,
+                            .mushak-67-borderless tr,
+                            .mushak-67-borderless td {
                                 border: 0 !important;
                                 border-width: 0 !important;
                                 border-style: none !important;
                                 border-color: transparent !important;
                                 background-color: #ffffff !important;
                             }
-                            .mushak-67-meta-table {
+                            .mushak-67-meta-wrap {
                                 width: 100%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
-                                margin-bottom: 14px;
+                                margin-bottom: 10px;
                             }
-                            .mushak-67-meta-table td {
+                            .mushak-67-meta-wrap td {
                                 vertical-align: top;
                                 padding: 0;
-                                font-size: 8.5pt;
                             }
-                            .mushak-67-submeta-table {
+                            .mushak-67-submeta {
                                 width: 100%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
                             }
-                            .mushak-67-submeta-table td {
+                            .mushak-67-submeta td {
                                 vertical-align: top;
-                                padding: 0 4px 10px 0;
+                                padding: 2px 0;
                                 font-size: 8.5pt;
                                 line-height: 1.35;
                             }
-                            .mushak-67-party-heading {
-                                padding-bottom: 10px !important;
-                            }
-                            .mushak-67-table-caption {
-                                width: 100%;
-                                text-align: center;
-                                font-size: 8.5pt;
-                                font-weight: normal;
-                                margin-bottom: 3px;
+                            .mushak-67-val {
+                                padding-left: 6px !important;
                             }
                             .mushak-67-table {
                                 width: 100%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
-                                border: 0 !important;
+                                border: 1px solid #000000 !important;
+                                background-color: #ffffff !important;
                             }
                             .mushak-67-table thead,
                             .mushak-67-table tbody,
                             .mushak-67-table tr {
                                 border: 0 !important;
-                                border-style: none !important;
                             }
-                            .mushak-67-table th {
+                            .mushak-67-table thead tr.mushak-67-head-row th {
+                                border: 1px solid #000000 !important;
+                                background-color: #f5f5f5 !important;
+                                color: #000000;
+                                font-size: 8pt;
+                                font-weight: normal;
+                                text-align: center;
+                                vertical-align: middle;
+                                padding: 4px 3px;
+                                line-height: 1.25;
+                                word-wrap: break-word;
+                            }
+                            .mushak-67-table thead tr.mushak-67-colnum-row th {
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
                                 color: #000000;
-                                font-size: 8.5pt;
-                                font-weight: bold;
+                                padding: 2px 2px;
+                                font-size: 8pt;
+                                font-weight: normal;
                                 text-align: center;
                                 vertical-align: middle;
-                                padding: 4px 4px;
-                                line-height: 1.3;
-                                word-wrap: break-word;
-                            }
-                            .mushak-67-table .mushak-67-colnum-row th {
-                                padding: 2px 4px;
-                                font-size: 8.5pt;
-                                font-weight: bold;
                             }
                             .mushak-67-table tr.mushak-67-data-row td {
-                                border-left: 1px solid #000000 !important;
-                                border-right: 1px solid #000000 !important;
-                                border-bottom: 1px solid #000000 !important;
-                                border-top: 0 !important;
-                                height: 20px;
-                                padding: 3px 5px;
-                                font-size: 8.5pt;
-                                line-height: 1.3;
-                                vertical-align: middle;
+                                border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
+                                height: 18px;
+                                padding: 3px 4px;
+                                font-size: 8pt;
+                                line-height: 1.25;
+                                vertical-align: middle;
+                                word-wrap: break-word;
                             }
                             .mushak-67-center { text-align: center; }
                             .mushak-67-right { text-align: right; }
                             .mushak-67-left { text-align: left; }
-                            .mushak-67-table tr.mushak-67-summary-row td {
-                                border: 0 !important;
-                                border-width: 0 !important;
-                                border-style: none !important;
-                                border-color: transparent !important;
-                                background-color: #ffffff !important;
-                                font-size: 8.5pt;
-                                line-height: 1.3;
-                                padding: 2px 4px;
-                                vertical-align: middle;
-                            }
-                            .mushak-67-table tr.mushak-67-summary-row td.mushak-67-summary-left {
-                                border-left: 1px solid #000000 !important;
-                            }
-                            .mushak-67-table tr.mushak-67-summary-row td.mushak-67-summary-label {
-                                text-align: left;
-                                padding-left: 6px;
-                            }
-                            .mushak-67-table tr.mushak-67-summary-row td.mushak-67-summary-val {
-                                border-right: 1px solid #000000 !important;
-                                text-align: right;
-                                padding-right: 6px;
-                            }
-                            .mushak-67-table tr.mushak-67-summary-first td {
-                                padding-top: 4px;
-                            }
-                            .mushak-67-table tr.mushak-67-summary-last td {
-                                border-bottom: 1px solid #000000 !important;
-                                padding-bottom: 8px;
-                            }
                             .mushak-67-sup {
-                                font-size: 6.5pt;
+                                font-size: 6pt;
                                 vertical-align: super;
                                 line-height: 0;
                             }
-                            .mushak-67-reason-section {
-                                width: 100%;
-                                margin-top: 12px;
+                            .mushak-67-sign-table {
+                                width: 42%;
+                                margin-left: 58%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                margin-top: 26px;
                             }
-                            .mushak-67-reason-label {
+                            .mushak-67-sign-table td {
+                                padding: 2px 0;
+                                vertical-align: top;
                                 font-size: 8.5pt;
-                                margin-bottom: 3px;
+                                line-height: 1.4;
                             }
-                            .mushak-67-reason-box {
+                            .mushak-67-footnote {
                                 width: 100%;
-                                min-height: 18px;
-                                padding: 3px 6px;
-                                font-size: 8.5pt;
-                                line-height: 1.35;
-                                border: 1px solid #000000;
-                                background-color: #ffffff;
-                            }
-                            .mushak-67-signature {
-                                width: 100%;
-                                margin-top: 18px;
-                                font-size: 8.5pt;
-                                text-align: left;
-                            }
-                            .mushak-67-footnotes {
-                                width: 100%;
-                                margin-top: 38px;
-                                font-size: 8pt;
-                                line-height: 1.5;
-                                text-align: left;
-                            }
-                            .mushak-67-sro-note {
-                                width: 100%;
-                                margin-top: 38px;
+                                margin-top: 8px;
                                 font-size: 8pt;
                                 line-height: 1.4;
                                 text-align: left;
                             }
                         </style>
 
-                        <!-- Top-Right Form Code -->
-                        <div class="mushak-67-form-code">মূসক -৬.৭</div>
-
-                        <!-- Government Header -->
-                        <div class="mushak-67-gov-header">
+                        <!-- Header with Left/Right Vertical অনুলিপি, Center Titles, and মূসক-৬.৭ -->
+                        <div class="mushak-67-header">
+                            <div class="mushak-67-copy-left">অনুলিপি</div>
                             <div class="mushak-67-gov-title">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
-                            <div class="mushak-67-nbr-title">জাতীয় রাজস্ব বোর্ড</div>
-                        </div>
-
-                        <!-- Document Title & Rule -->
-                        <div class="mushak-67-doc-title-block">
+                            <div class="mushak-67-nbr-title">জাতীয় রাজস্ব বোর্ড</div>
                             <div class="mushak-67-doc-title">ক্রেডিট নোট</div>
-                            <div class="mushak-67-doc-rule">[বিধি ৪০ এর উপবিধি (১) এর দফা (ছ) দ্রষ্টব্য]</div>
+                            <div class="mushak-67-doc-rule">[বিধি ৪০ এর উপ-বিধি (১) এর দফা (ছ) দ্রষ্টব্য]</div>
+                            <div class="mushak-67-form-code">মূসক-৬.৭</div>
+                            <div class="mushak-67-copy-right">অনুলিপি</div>
                         </div>
 
-                        <!-- Two-Column Party & Document Metadata -->
-                        <t t-set="orig_move" t-value="o.vat_original_move_id or o.reversed_entry_id"/>
-                        <t t-set="orig_date" t-value="(orig_move.invoice_date or orig_move.date) if orig_move else False"/>
+                        <!-- Two-Column Party, Vehicle & Credit Note Metadata -->
                         <t t-set="issue_date" t-value="o.invoice_date or o.date"/>
-                        <table class="mushak-67-meta-table">
+                        <t t-set="company_addr" t-value="o.vat_unit_id.address or o.company_id.vat_registered_address or o.company_id.partner_id.contact_address or ''"/>
+                        <table class="mushak-67-borderless mushak-67-meta-wrap">
                             <colgroup>
-                                <col style="width: 50%;"/>
-                                <col style="width: 50%;"/>
+                                <col style="width: 62%;"/>
+                                <col style="width: 38%;"/>
                             </colgroup>
                             <tr>
-                                <td style="padding-right: 12px;">
-                                    <table class="mushak-67-submeta-table">
+                                <td style="padding-right: 16px;">
+                                    <table class="mushak-67-borderless mushak-67-submeta">
                                         <colgroup>
-                                            <col style="width: 40%;"/>
-                                            <col style="width: 60%;"/>
+                                            <col style="width: 26%;"/>
+                                            <col style="width: 2%;"/>
+                                            <col style="width: 72%;"/>
                                         </colgroup>
                                         <tr>
-                                            <td colspan="2" class="mushak-67-party-heading">ফেরত প্রদানকারী ব্যক্তির -</td>
+                                            <td>নিবন্ধিত ব্যক্তির নাম</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.company_id.vat_legal_name or o.company_id.name or ''"/></td>
                                         </tr>
                                         <tr>
-                                            <td>নাম :</td>
-                                            <td><span t-esc="o.partner_id.name or ''"/></td>
+                                            <td>নিবন্ধিত ব্যক্তির বিআইএন</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.vat_unit_id.bin or o.company_id.vat_bin or ''"/></td>
                                         </tr>
                                         <tr>
-                                            <td>বিআইএন:</td>
-                                            <td><span t-esc="o.partner_id.vat_bin or o.partner_id.vat or ''"/></td>
+                                            <td>নিবন্ধিত ব্যক্তির ঠিকানা</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="company_addr"/></td>
                                         </tr>
                                         <tr>
-                                            <td>মূল চালান নম্বর:</td>
-                                            <td><span t-esc="(orig_move.vat_mushak_number or orig_move.name or '') if orig_move else ''"/></td>
+                                            <td>ক্রেতা/গ্রহীতার নাম</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.partner_id.name or ''"/></td>
                                         </tr>
                                         <tr>
-                                            <td>মূল চালান ইস্যুর তারিখ :</td>
-                                            <td><span t-esc="orig_date.strftime('%d-%m-%Y') if orig_date else ''"/></td>
+                                            <td>ক্রেতা/গ্রহীতার বিআইএন</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.partner_id.vat_bin or o.partner_id.vat or ''"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td>ঠিকানা</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.partner_id.contact_address or ''"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td>যানবাহনের প্রকৃতি ও নম্বর</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.vat_vehicle_info or ''"/></td>
                                         </tr>
                                     </table>
                                 </td>
-                                <td style="padding-left: 8px;">
-                                    <table class="mushak-67-submeta-table">
+                                <td style="padding-top: 16px;">
+                                    <table class="mushak-67-borderless mushak-67-submeta">
                                         <colgroup>
-                                            <col style="width: 38%;"/>
-                                            <col style="width: 62%;"/>
+                                            <col style="width: 36%;"/>
+                                            <col style="width: 3%;"/>
+                                            <col style="width: 61%;"/>
                                         </colgroup>
                                         <tr>
-                                            <td colspan="2" class="mushak-67-party-heading">ফেরত গ্রহনকারী ব্যক্তির -</td>
+                                            <td>ক্রেডিট নোটের নম্বর</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="o.vat_mushak_number or o.name or ''"/></td>
                                         </tr>
                                         <tr>
-                                            <td>নাম :</td>
-                                            <td><span t-esc="o.company_id.vat_legal_name or o.company_id.name or ''"/></td>
+                                            <td>ইস্যুর তারিখ</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="issue_date.strftime('%d/%m/%Y') if issue_date else ''"/></td>
                                         </tr>
                                         <tr>
-                                            <td>বিআইএন:</td>
-                                            <td><span t-esc="o.vat_unit_id.bin or o.company_id.vat_bin or ''"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td>ক্রেডিট নোট নম্বর:</td>
-                                            <td><span t-esc="o.vat_mushak_number or o.name or ''"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td>ইস্যুর তারিখ :</td>
-                                            <td><span t-esc="issue_date.strftime('%d-%m-%Y') if issue_date else ''"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td>ইস্যুর সময় :</td>
-                                            <td><span t-esc="context_timestamp(o.create_date).strftime('%I:%M %p') if o.create_date else ''"/></td>
+                                            <td>ইস্যুর সময়</td>
+                                            <td>:</td>
+                                            <td class="mushak-67-val"><span t-esc="context_timestamp(o.create_date).strftime('%I:%M:%S%p') if o.create_date else ''"/></td>
                                         </tr>
                                     </table>
                                 </td>
                             </tr>
                         </table>
 
-                        <!-- Supply Details Table Caption -->
-                        <div class="mushak-67-table-caption">সরবরাহের বিবরন</div>
-
-                        <!-- 6-Column Supply Details Table + Summary Block -->
+                        <!-- 11-Column Particulars Table -->
                         <table class="mushak-67-table">
                             <colgroup>
-                                <col style="width: 5%;"/>
-                                <col style="width: 22%;"/>
-                                <col style="width: 11%;"/>
-                                <col style="width: 19%;"/>
-                                <col style="width: 21%;"/>
-                                <col style="width: 22%;"/>
+                                <col style="width: 4.5%;"/>
+                                <col style="width: 12%;"/>
+                                <col style="width: 15.5%;"/>
+                                <col style="width: 9%;"/>
+                                <col style="width: 6%;"/>
+                                <col style="width: 9.5%;"/>
+                                <col style="width: 9.5%;"/>
+                                <col style="width: 9%;"/>
+                                <col style="width: 6%;"/>
+                                <col style="width: 9.5%;"/>
+                                <col style="width: 9.5%;"/>
                             </colgroup>
                             <thead>
-                                <tr>
-                                    <th>ক্রমিক<br/>সংখ্যা</th>
-                                    <th>ফেরতপ্রাপ্ত সরবরাহের বিবরণ</th>
-                                    <th>সরবরাহের একক</th>
+                                <tr class="mushak-67-head-row">
+                                    <th rowspan="2">ক্রমিক<br/>সংখ্যা</th>
+                                    <th rowspan="2">কর চালান পত্রের<br/>নম্বর ও তারিখ</th>
+                                    <th rowspan="2">ক্রেডিট নোট<br/>ইস্যুর কারণ</th>
+                                    <th colspan="4">চালান পত্রে উল্লিখিত সরবরাহের</th>
+                                    <th colspan="4">হ্রাসকারী সমন্বয়ের সহিত সংশ্লিষ্ট সমন্বয়যোগ্য</th>
+                                </tr>
+                                <tr class="mushak-67-head-row">
+                                    <th>মূল্য<span class="mushak-67-sup">১</span></th>
                                     <th>পরিমাণ</th>
-                                    <th>একক মূল্য <span class="mushak-67-sup">১</span> (টাকায়)</th>
-                                    <th>মোট মূল্য (টাকায়)</th>
+                                    <th>মূল্য সংযোজন<br/>করের পরিমাণ</th>
+                                    <th>সম্পূরক শুল্কের<br/>পরিমাণ</th>
+                                    <th>মূল্য<span class="mushak-67-sup">১</span></th>
+                                    <th>পরিমাণ</th>
+                                    <th>মূল্য সংযোজন<br/>করের পরিমাণ</th>
+                                    <th>সম্পূরক শুল্কের<br/>পরিমাণ</th>
                                 </tr>
                                 <tr class="mushak-67-colnum-row">
-                                    <th>(১)</th>
-                                    <th>(২)</th>
-                                    <th>(৩)</th>
-                                    <th>(৪)</th>
-                                    <th>(৫)</th>
-                                    <th>(৬)</th>
+                                    <th>১</th>
+                                    <th>২</th>
+                                    <th>৩</th>
+                                    <th>৪</th>
+                                    <th>৫</th>
+                                    <th>৬</th>
+                                    <th>৭</th>
+                                    <th>৯</th>
+                                    <th>১০</th>
+                                    <th>১১</th>
+                                    <th>১২</th>
                                 </tr>
                             </thead>
                             <t t-set="m67" t-value="o._mushak_67_report_data()"/>
@@ -383,76 +367,62 @@
                                 <t t-if="m67['rows']">
                                     <tr class="mushak-67-data-row" t-foreach="m67['rows']" t-as="row">
                                         <td class="mushak-67-center"><span t-esc="row['sl']"/></td>
-                                        <td class="mushak-67-left"><span t-esc="row['description']"/></td>
-                                        <td class="mushak-67-center"><span t-esc="row['uom']"/></td>
-                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['quantity']"/></td>
-                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['unit_price_inclusive']"/></td>
-                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['total_inclusive']"/></td>
+                                        <td class="mushak-67-center">
+                                            <t t-if="row['challan_no']"><span t-esc="row['challan_no']"/></t>
+                                            <t t-if="row['challan_no'] and row['challan_date']"> </t>
+                                            <t t-if="row['challan_date']"><span t-esc="row['challan_date']"/></t>
+                                        </td>
+                                        <td class="mushak-67-left"><span t-esc="row['reason']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['orig_total']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['orig_qty']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['orig_vat']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['orig_sd']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['adj_total']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['adj_qty']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['adj_vat']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['adj_sd']"/></td>
                                     </tr>
                                 </t>
                                 <t t-else="">
                                     <tr class="mushak-67-data-row">
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
                                     </tr>
                                 </t>
-                                <!-- Summary Rows (Outer Border Only) -->
-                                <tr class="mushak-67-summary-row mushak-67-summary-first">
-                                    <td colspan="4" class="mushak-67-summary-left"></td>
-                                    <td class="mushak-67-summary-label">মোট মূল্য</td>
-                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['total_price']"/></td>
-                                </tr>
-                                <tr class="mushak-67-summary-row">
-                                    <td colspan="4" class="mushak-67-summary-left"></td>
-                                    <td class="mushak-67-summary-label">বাদ কর্তন <span class="mushak-67-sup">২</span></td>
-                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['deduction']"/></td>
-                                </tr>
-                                <tr class="mushak-67-summary-row">
-                                    <td colspan="4" class="mushak-67-summary-left"></td>
-                                    <td class="mushak-67-summary-label">মূসকসহ মূল্য</td>
-                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['value_with_vat']"/></td>
-                                </tr>
-                                <tr class="mushak-67-summary-row">
-                                    <td colspan="4" class="mushak-67-summary-left"></td>
-                                    <td class="mushak-67-summary-label">মূসকের পরিমাণ</td>
-                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['vat_amount']"/></td>
-                                </tr>
-                                <tr class="mushak-67-summary-row">
-                                    <td colspan="4" class="mushak-67-summary-left"></td>
-                                    <td class="mushak-67-summary-label">সম্পূরক শুল্কের পরিমাণ</td>
-                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['sd_amount']"/></td>
-                                </tr>
-                                <tr class="mushak-67-summary-row mushak-67-summary-last">
-                                    <td colspan="4" class="mushak-67-summary-left"></td>
-                                    <td class="mushak-67-summary-label">মোট কর <span class="mushak-67-sup">৩</span></td>
-                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['total_tax']"/></td>
-                                </tr>
                             </tbody>
                         </table>
 
-                        <!-- Reason for Return -->
-                        <div class="mushak-67-reason-section">
-                            <div class="mushak-67-reason-label">ফেরতের কারণ</div>
-                            <div class="mushak-67-reason-box"><span t-esc="o.vat_adjustment_reason or o.ref or ''"/></div>
-                        </div>
+                        <!-- Right-Half Signatory Block -->
+                        <table class="mushak-67-borderless mushak-67-sign-table">
+                            <colgroup>
+                                <col style="width: 34%;"/>
+                                <col style="width: 3%;"/>
+                                <col style="width: 63%;"/>
+                            </colgroup>
+                            <tr>
+                                <td>দায়িত্বপ্রাপ্ত ব্যক্তির নাম</td>
+                                <td>:</td>
+                                <td class="mushak-67-val"><span t-esc="o.company_id.vat_authorised_person_name or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td>পদবি</td>
+                                <td>:</td>
+                                <td class="mushak-67-val"><span t-esc="o.company_id.vat_authorised_person_designation or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td>স্বাক্ষর</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>সিল</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                        </table>
 
-                        <!-- Signature -->
-                        <div class="mushak-67-signature">দায়িত্বপ্রাপ্ত ব্যক্তির স্বাক্ষর</div>
-
-                        <!-- Footnotes -->
-                        <div class="mushak-67-footnotes">
-                            <div>১ প্রতি একক পণ্য / সেবার মূসক ও সম্পূরক শুল্ক সহ মূল্য ।</div>
-                            <div>২ ফেরত প্রদানের জন্য কোনো কর্তন থাকইলে উহার পরিমাণ ।</div>
-                            <div>৩ মূসক ও সম্পূরক শুল্কের যোগফল ।</div>
-                        </div>
-
-                        <!-- Statutory SRO Note -->
-                        <div class="mushak-67-sro-note">
-                            ১ এসআরও নং-১৫৯ - আইন / ২০১৭/ ০২- মূসক, তারিখ: ১ জুন , ২০১৭ দ্বারা প্রতিস্থাপিত।
+                        <!-- Footnote -->
+                        <div class="mushak-67-footnote">
+                            <span class="mushak-67-sup">১</span>পণ্য/সেবার মূসক ও সম্পূরক শুল্কসহ মূল্য। ” ;
                         </div>
                     </div>
                 </div>

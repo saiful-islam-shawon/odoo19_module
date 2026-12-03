@@ -386,50 +386,8 @@ class AccountMove(models.Model):
             'total_inclusive': total_line,
         }
 
-    def _mushak_67_report_data(self):
-        """Build Mushak 6.7 (Credit Note) rows and summary totals with positive values."""
-        self.ensure_one()
-        currency = self.currency_id or self.company_id.currency_id
-        round_amount = currency.round if currency else (lambda amount: round(amount, 2))
-        rows = []
-        total_vat = total_sd = total_inclusive = 0.0
-        product_lines = self.invoice_line_ids.filtered(
-            lambda line: line.display_type == 'product'
-        )
-        for index, line in enumerate(product_lines, start=1):
-            vals = self._mushak_line_vat_amounts(line, round_amount)
-            qty = vals['qty']
-            unit_price_incl = round_amount(vals['total_inclusive'] / qty) if qty else 0.0
-            rows.append({
-                'sl': index,
-                'description': line.product_id.display_name or line.name or '',
-                'uom': line.product_uom_id.name or '',
-                'quantity': qty,
-                'unit_price_inclusive': unit_price_incl,
-                'total_inclusive': vals['total_inclusive'],
-                'vat_amount': vals['vat_amount'],
-                'sd_amount': vals['sd_amount'],
-            })
-            total_vat += vals['vat_amount']
-            total_sd += vals['sd_amount']
-            total_inclusive += vals['total_inclusive']
-        total_vat = round_amount(total_vat)
-        total_sd = round_amount(total_sd)
-        total_inclusive = round_amount(total_inclusive)
-        return {
-            'rows': rows,
-            'totals': {
-                'total_price': total_inclusive,
-                'deduction': 0.0,
-                'value_with_vat': total_inclusive,
-                'vat_amount': total_vat,
-                'sd_amount': total_sd,
-                'total_tax': round_amount(total_vat + total_sd),
-            },
-        }
-
-    def _mushak_68_report_data(self):
-        """Build Mushak 6.8 (Debit Note) rows comparing original purchase bill vs debit note."""
+    def _mushak_adjustment_note_data(self, date_format='%d-%m-%Y'):
+        """Build 11-column adjustment note rows comparing original invoice/bill vs credit/debit note."""
         self.ensure_one()
         currency = self.currency_id or self.company_id.currency_id
         round_amount = currency.round if currency else (lambda amount: round(amount, 2))
@@ -437,7 +395,7 @@ class AccountMove(models.Model):
         doc_src = orig_move or self
         challan_no = doc_src.vat_supplier_document_number or doc_src.vat_mushak_number or doc_src.name or ''
         challan_date = doc_src.vat_supplier_document_date or doc_src.invoice_date or doc_src.date
-        challan_date_str = challan_date.strftime('%d-%m-%Y') if challan_date else ''
+        challan_date_str = challan_date.strftime(date_format) if challan_date else ''
         reason = self.vat_adjustment_reason or self.ref or ''
 
         orig_by_product = defaultdict(list)
@@ -468,6 +426,14 @@ class AccountMove(models.Model):
                 'adj_sd': curr['sd_amount'],
             })
         return {'rows': rows}
+
+    def _mushak_67_report_data(self):
+        """Build Mushak 6.7 (Credit Note) 11-column rows comparing original invoice vs credit note."""
+        return self._mushak_adjustment_note_data(date_format='%d/%m/%Y')
+
+    def _mushak_68_report_data(self):
+        """Build Mushak 6.8 (Debit Note) 11-column rows comparing original purchase bill vs debit note."""
+        return self._mushak_adjustment_note_data(date_format='%d-%m-%Y')
 
     def write(self, vals):
         if ({'vat_mushak_number', 'vat_qr_payload'} & set(vals)

@@ -178,9 +178,15 @@
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
                                 height: 36px;
-                                padding: 3px 4px;
+                                padding: 4px 4px;
                                 font-size: 9pt;
+                                line-height: 1.3;
+                                vertical-align: middle;
+                                word-wrap: break-word;
                             }
+                            .mushak-44-center { text-align: center; }
+                            .mushak-44-left { text-align: left; }
+                            .mushak-44-right { text-align: right; }
                             .mushak-44-declaration {
                                 width: 100%;
                                 margin-top: 16px;
@@ -289,6 +295,9 @@
                             </div>
 
                             <!-- 2x4 Bordered Metadata Table -->
+                            <t t-set="company_addr" t-value="o.unit_id.address or o.company_id.vat_registered_address or o.company_id.partner_id.contact_address or ''"/>
+                            <t t-set="tmpl" t-value="o.product_id.product_tmpl_id"/>
+                            <t t-set="hs_code" t-value="(tmpl.hs_code_id.hscode if tmpl and tmpl.hs_code_id else '') or (tmpl.vat_hs_code_id.code if tmpl and tmpl.vat_hs_code_id else '')"/>
                             <table class="mushak-44-meta-table">
                                 <colgroup>
                                     <col style="width: 26%;"/>
@@ -298,15 +307,15 @@
                                 </colgroup>
                                 <tr>
                                     <td class="mushak-44-meta-label">নিবন্ধিত/তালিকাভুক্ত ব্যক্তির নাম :</td>
-                                    <td></td>
+                                    <td><span t-esc="o.company_id.vat_legal_name or o.company_id.name or ''"/></td>
                                     <td class="mushak-44-meta-label">বিআইএন :</td>
-                                    <td></td>
+                                    <td><span t-esc="o.unit_id.bin or o.company_id.vat_bin or ''"/></td>
                                 </tr>
                                 <tr>
                                     <td class="mushak-44-meta-label">ঠিকানা :</td>
-                                    <td></td>
+                                    <td><span t-esc="company_addr"/></td>
                                     <td class="mushak-44-meta-label">পণ্যের এইচ.এস. কোড :</td>
-                                    <td></td>
+                                    <td><span t-esc="hs_code"/></td>
                                 </tr>
                             </table>
 
@@ -349,7 +358,15 @@
                                 </thead>
                                 <tbody>
                                     <tr class="mushak-44-data-row">
-                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                        <td class="mushak-44-center">1</td>
+                                        <td class="mushak-44-left"><span t-esc="o.product_id.display_name or ''"/></td>
+                                        <td class="mushak-44-center"><span t-esc="o.purchase_challan_no or ''"/></td>
+                                        <td class="mushak-44-center"><span t-esc="o.purchase_book_sl_no or ''"/></td>
+                                        <td class="mushak-44-center"><span t-esc="('%.2f %s' % (o.quantity or 0.0, o.product_id.uom_id.name or '')).strip()"/></td>
+                                        <td class="mushak-44-right"><span t-esc="'%.2f' % (o.purchase_value or 0.0)"/></td>
+                                        <td class="mushak-44-right"><span t-esc="'%.2f' % (o.input_vat_reversal or 0.0)"/></td>
+                                        <td class="mushak-44-right"><span t-esc="'%.2f' % (o.proposed_value or 0.0)"/></td>
+                                        <td class="mushak-44-left"><span t-esc="o.reason or ''"/></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -364,10 +381,10 @@
                                     <col style="width: 56%;"/>
                                 </colgroup>
                                 <tr>
-                                    <td>তারিখ :</td>
+                                    <td>তারিখ : <span t-esc="o.adjustment_date.strftime('%d-%m-%Y') if o.adjustment_date else ''"/></td>
                                     <td>
-                                        <div>প্রতিষ্ঠান কর্তৃপক্ষের দায়িত্বপ্রাপ্ত ব্যক্তির নাম :</div>
-                                        <div>পদবি :</div>
+                                        <div>প্রতিষ্ঠান কর্তৃপক্ষের দায়িত্বপ্রাপ্ত ব্যক্তির নাম : <span t-esc="o.company_id.vat_authorised_person_name or o.approver_id.name or ''"/></div>
+                                        <div>পদবি : <span t-esc="o.company_id.vat_authorised_person_designation or ''"/></div>
                                         <div>স্বাক্ষর :</div>
                                         <div>সিল :</div>
                                     </td>
