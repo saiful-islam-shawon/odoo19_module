@@ -57,61 +57,61 @@
                                 color: #000000;
                                 background-color: #ffffff;
                                 width: 100%;
-                                font-size: 8.5pt;
+                                font-size: 9.8pt;
                                 line-height: 1.35;
                             }
                             .mushak-44-header {
                                 position: relative;
                                 width: 100%;
                                 text-align: center;
-                                min-height: 92px;
+                                min-height: 105px;
                                 padding-top: 2px;
-                                margin-bottom: 16px;
+                                margin-bottom: 18px;
                             }
                             .mushak-44-emblem {
                                 position: absolute;
-                                left: 32px;
+                                left: 28px;
                                 top: 2px;
-                                width: 52px;
-                                height: 52px;
+                                width: 56px;
+                                height: 56px;
                             }
                             .mushak-44-badge {
                                 position: absolute;
                                 right: 0px;
                                 top: 6px;
                                 border: 1.5px solid #000000;
-                                padding: 4px 18px;
-                                font-size: 9.5pt;
+                                padding: 5px 20px;
+                                font-size: 11pt;
                                 font-weight: bold;
                                 background-color: #ffffff;
                                 line-height: 1.3;
                             }
                             .mushak-44-gov-title {
-                                font-size: 11pt;
+                                font-size: 13.5pt;
                                 font-weight: bold;
                                 line-height: 1.3;
                             }
                             .mushak-44-nbr-title {
-                                font-size: 11pt;
+                                font-size: 13.5pt;
                                 font-weight: bold;
                                 line-height: 1.3;
                                 margin-top: 1px;
                             }
                             .mushak-44-city-title {
-                                font-size: 10pt;
+                                font-size: 12pt;
                                 font-weight: bold;
                                 text-decoration: underline;
                                 line-height: 1.3;
                                 margin-top: 1px;
                             }
                             .mushak-44-doc-title {
-                                font-size: 9pt;
+                                font-size: 10.5pt;
                                 font-weight: bold;
                                 line-height: 1.35;
-                                margin-top: 6px;
+                                margin-top: 7px;
                             }
                             .mushak-44-doc-rule {
-                                font-size: 8.2pt;
+                                font-size: 9.5pt;
                                 font-weight: normal;
                                 line-height: 1.35;
                                 margin-top: 2px;
@@ -137,8 +137,8 @@
                             .mushak-44-meta-table td {
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
-                                padding: 3px 5px;
-                                font-size: 8.2pt;
+                                padding: 4px 5px;
+                                font-size: 9.2pt;
                                 line-height: 1.35;
                                 vertical-align: middle;
                             }
@@ -161,54 +161,54 @@
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
                                 color: #000000;
-                                font-size: 8pt;
+                                font-size: 9pt;
                                 font-weight: normal;
                                 text-align: center;
                                 vertical-align: middle;
-                                padding: 4px 3px;
+                                padding: 5px 3px;
                                 line-height: 1.25;
                                 word-wrap: break-word;
                             }
                             .mushak-44-table tr.mushak-44-colnum-row th {
                                 padding: 3px 2px;
-                                font-size: 8.2pt;
+                                font-size: 9.2pt;
                                 font-weight: normal;
                             }
                             .mushak-44-table tr.mushak-44-data-row td {
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
-                                height: 32px;
+                                height: 36px;
                                 padding: 3px 4px;
-                                font-size: 8pt;
+                                font-size: 9pt;
                             }
                             .mushak-44-declaration {
                                 width: 100%;
-                                margin-top: 14px;
-                                font-size: 8.2pt;
+                                margin-top: 16px;
+                                font-size: 9.2pt;
                                 text-align: left;
                             }
                             .mushak-44-sign-table {
                                 width: 100%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
-                                margin-top: 22px;
+                                margin-top: 24px;
                             }
                             .mushak-44-sign-table td {
                                 padding: 0;
                                 vertical-align: top;
-                                font-size: 8.5pt;
+                                font-size: 9.5pt;
                                 line-height: 1.95;
                             }
                             .mushak-44-overleaf-wrap {
                                 width: 100%;
                                 text-align: center;
-                                margin-top: 22px;
+                                margin-top: 24px;
                             }
                             .mushak-44-overleaf-box {
                                 display: inline-block;
                                 border: 1.5px solid #000000;
-                                padding: 3px 16px;
-                                font-size: 8.8pt;
+                                padding: 4px 18px;
+                                font-size: 10pt;
                                 font-weight: bold;
                                 background-color: #ffffff;
                             }
@@ -221,7 +221,7 @@
                                 width: 100%;
                                 border: 1px solid #000000;
                                 background-color: #ffffff;
-                                padding: 10px 14px 14px 14px;
+                                padding: 12px 14px 16px 14px;
                             }
                             .mushak-44-box-top {
                                 margin-bottom: 24px;
@@ -229,41 +229,41 @@
                             .mushak-44-box-heading {
                                 width: 100%;
                                 text-align: center;
-                                font-size: 9.8pt;
+                                font-size: 11.2pt;
                                 font-weight: bold;
-                                margin-bottom: 12px;
+                                margin-bottom: 14px;
                                 line-height: 1.35;
                             }
                             .mushak-44-inst-item {
-                                font-size: 8pt;
-                                line-height: 1.45;
-                                margin-bottom: 8px;
+                                font-size: 9.2pt;
+                                line-height: 1.48;
+                                margin-bottom: 9px;
                                 text-align: left;
                             }
                             .mushak-44-inst-item:last-child {
                                 margin-bottom: 2px;
                             }
                             .mushak-44-dept-item {
-                                font-size: 8pt;
+                                font-size: 9.2pt;
                                 line-height: 1.65;
-                                margin-bottom: 10px;
+                                margin-bottom: 11px;
                                 text-align: left;
                             }
                             .mushak-44-dotted-line {
                                 width: 100%;
-                                height: 22px;
+                                height: 24px;
                                 border-bottom: 1px dotted #000000;
                             }
                             .mushak-44-dept-footer {
                                 width: 100%;
                                 border-collapse: collapse;
                                 table-layout: fixed;
-                                margin-top: 30px;
+                                margin-top: 32px;
                             }
                             .mushak-44-dept-footer td {
                                 padding: 0;
                                 vertical-align: bottom;
-                                font-size: 8.2pt;
+                                font-size: 9.2pt;
                                 line-height: 1.5;
                             }
                             .mushak-44-dept-sig-rule {
@@ -271,7 +271,7 @@
                                 border-top: 1px solid #000000;
                                 padding-top: 3px;
                                 text-align: center;
-                                font-size: 8.2pt;
+                                font-size: 9.2pt;
                             }
                         </style>
 
@@ -291,10 +291,10 @@
                             <!-- 2x4 Bordered Metadata Table -->
                             <table class="mushak-44-meta-table">
                                 <colgroup>
-                                    <col style="width: 24%;"/>
+                                    <col style="width: 26%;"/>
+                                    <col style="width: 26%;"/>
+                                    <col style="width: 20%;"/>
                                     <col style="width: 28%;"/>
-                                    <col style="width: 19%;"/>
-                                    <col style="width: 29%;"/>
                                 </colgroup>
                                 <tr>
                                     <td class="mushak-44-meta-label">নিবন্ধিত/তালিকাভুক্ত ব্যক্তির নাম :</td>
@@ -406,15 +406,15 @@
                                     ১। উপকরণসমূহ উল্লিখিত মূল্যে বিক্রয়ের অনুমতি ধ্বংস করিবার নির্দেশ প্রদান করা হইল।
                                 </div>
                                 <div class="mushak-44-dept-item">
-                                    ২। ক্ষতিগ্রস্ত উপকরণ ............................................................................... টাকায় বিক্রয়যোগ্য বলিয়া নির্ণীত হওয়ায় বিক্রয়মূল্য ও প্রকৃত মূল্যের অনুপাতে<br/>
-                                    .................................................................... টাকা .................................................................... মাসের দাখিলপত্রে বৃদ্ধিকারী সমন্বয়ের নির্দেশ প্রদান করা হইল।
+                                    ২। ক্ষতিগ্রস্ত উপকরণ ......................................................... টাকায় বিক্রয়যোগ্য বলিয়া নির্ণীত হওয়ায় বিক্রয়মূল্য ও প্রকৃত মূল্যের অনুপাতে<br/>
+                                    .................................................... টাকা .................................................... মাসের দাখিলপত্রে বৃদ্ধিকারী সমন্বয়ের নির্দেশ প্রদান করা হইল।
                                 </div>
                                 <div class="mushak-44-dept-item">
-                                    ৩। উপকরণ সম্পূর্ণরূপে ধ্বংসপ্রাপ্ত বলিয়া গণ্য হওয়ায় .......................................................................................................................................................... টাকা।
+                                    ৩। উপকরণ সম্পূর্ণরূপে ধ্বংসপ্রাপ্ত বলিয়া গণ্য হওয়ায় ........................................................................................................................ টাকা।
                                 </div>
                                 <div class="mushak-44-dept-item">
-                                    ৪। আংশিকভাবে ধ্বংসযোগ্য বিধায় ধ্বংসযোগ্য উপকরণের পরিমাণ ................................................................................................................................. টাকা।<br/>
-                                    ধ্বংসের সময়ে উপস্থিত কর্মকর্তার নাম .............................................................................................................................................................................
+                                    ৪। আংশিকভাবে ধ্বংসযোগ্য বিধায় ধ্বংসযোগ্য উপকরণের পরিমাণ ...................................................................................................... টাকা।<br/>
+                                    ধ্বংসের সময়ে উপস্থিত কর্মকর্তার নাম ................................................................................................................................................
                                 </div>
                                 <div class="mushak-44-dept-item" style="margin-bottom: 2px;">
                                     ৫। আপনার আবেদন নিম্নোক্ত কারণে বাতিল করা হইল :

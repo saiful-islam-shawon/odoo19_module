@@ -178,9 +178,15 @@
                                 border-bottom: 1px solid #000000 !important;
                                 border-top: 0 !important;
                                 height: 20px;
-                                padding: 3px 4px;
+                                padding: 3px 5px;
+                                font-size: 8.5pt;
+                                line-height: 1.3;
+                                vertical-align: middle;
                                 background-color: #ffffff !important;
                             }
+                            .mushak-67-center { text-align: center; }
+                            .mushak-67-right { text-align: right; }
+                            .mushak-67-left { text-align: left; }
                             .mushak-67-table tr.mushak-67-summary-row td {
                                 border: 0 !important;
                                 border-width: 0 !important;
@@ -202,6 +208,7 @@
                             .mushak-67-table tr.mushak-67-summary-row td.mushak-67-summary-val {
                                 border-right: 1px solid #000000 !important;
                                 text-align: right;
+                                padding-right: 6px;
                             }
                             .mushak-67-table tr.mushak-67-summary-first td {
                                 padding-top: 4px;
@@ -225,7 +232,10 @@
                             }
                             .mushak-67-reason-box {
                                 width: 100%;
-                                height: 18px;
+                                min-height: 18px;
+                                padding: 3px 6px;
+                                font-size: 8.5pt;
+                                line-height: 1.35;
                                 border: 1px solid #000000;
                                 background-color: #ffffff;
                             }
@@ -266,7 +276,10 @@
                             <div class="mushak-67-doc-rule">[বিধি ৪০ এর উপবিধি (১) এর দফা (ছ) দ্রষ্টব্য]</div>
                         </div>
 
-                        <!-- Two-Column Party & Document Metadata (Static Labels Only) -->
+                        <!-- Two-Column Party & Document Metadata -->
+                        <t t-set="orig_move" t-value="o.vat_original_move_id or o.reversed_entry_id"/>
+                        <t t-set="orig_date" t-value="(orig_move.invoice_date or orig_move.date) if orig_move else False"/>
+                        <t t-set="issue_date" t-value="o.invoice_date or o.date"/>
                         <table class="mushak-67-meta-table">
                             <colgroup>
                                 <col style="width: 50%;"/>
@@ -284,19 +297,19 @@
                                         </tr>
                                         <tr>
                                             <td>নাম :</td>
-                                            <td></td>
+                                            <td><span t-esc="o.partner_id.name or ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>বিআইএন:</td>
-                                            <td></td>
+                                            <td><span t-esc="o.partner_id.vat_bin or o.partner_id.vat or ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>মূল চালান নম্বর:</td>
-                                            <td></td>
+                                            <td><span t-esc="(orig_move.vat_mushak_number or orig_move.name or '') if orig_move else ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>মূল চালান ইস্যুর তারিখ :</td>
-                                            <td></td>
+                                            <td><span t-esc="orig_date.strftime('%d-%m-%Y') if orig_date else ''"/></td>
                                         </tr>
                                     </table>
                                 </td>
@@ -311,23 +324,23 @@
                                         </tr>
                                         <tr>
                                             <td>নাম :</td>
-                                            <td></td>
+                                            <td><span t-esc="o.company_id.vat_legal_name or o.company_id.name or ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>বিআইএন:</td>
-                                            <td></td>
+                                            <td><span t-esc="o.vat_unit_id.bin or o.company_id.vat_bin or ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>ক্রেডিট নোট নম্বর:</td>
-                                            <td></td>
+                                            <td><span t-esc="o.vat_mushak_number or o.name or ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>ইস্যুর তারিখ :</td>
-                                            <td></td>
+                                            <td><span t-esc="issue_date.strftime('%d-%m-%Y') if issue_date else ''"/></td>
                                         </tr>
                                         <tr>
                                             <td>ইস্যুর সময় :</td>
-                                            <td></td>
+                                            <td><span t-esc="context_timestamp(o.create_date).strftime('%I:%M %p') if o.create_date else ''"/></td>
                                         </tr>
                                     </table>
                                 </td>
@@ -365,46 +378,58 @@
                                     <th>(৬)</th>
                                 </tr>
                             </thead>
+                            <t t-set="m67" t-value="o._mushak_67_report_data()"/>
                             <tbody>
-                                <!-- Blank Data Row (Static Form Only) -->
-                                <tr class="mushak-67-data-row">
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                </tr>
-                                <!-- Summary Rows (Labels Only, Outer Border Only) -->
+                                <t t-if="m67['rows']">
+                                    <tr class="mushak-67-data-row" t-foreach="m67['rows']" t-as="row">
+                                        <td class="mushak-67-center"><span t-esc="row['sl']"/></td>
+                                        <td class="mushak-67-left"><span t-esc="row['description']"/></td>
+                                        <td class="mushak-67-center"><span t-esc="row['uom']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['quantity']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['unit_price_inclusive']"/></td>
+                                        <td class="mushak-67-right"><span t-esc="'%.2f' % row['total_inclusive']"/></td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <tr class="mushak-67-data-row">
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </t>
+                                <!-- Summary Rows (Outer Border Only) -->
                                 <tr class="mushak-67-summary-row mushak-67-summary-first">
                                     <td colspan="4" class="mushak-67-summary-left"></td>
                                     <td class="mushak-67-summary-label">মোট মূল্য</td>
-                                    <td class="mushak-67-summary-val"></td>
+                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['total_price']"/></td>
                                 </tr>
                                 <tr class="mushak-67-summary-row">
                                     <td colspan="4" class="mushak-67-summary-left"></td>
                                     <td class="mushak-67-summary-label">বাদ কর্তন <span class="mushak-67-sup">২</span></td>
-                                    <td class="mushak-67-summary-val"></td>
+                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['deduction']"/></td>
                                 </tr>
                                 <tr class="mushak-67-summary-row">
                                     <td colspan="4" class="mushak-67-summary-left"></td>
                                     <td class="mushak-67-summary-label">মূসকসহ মূল্য</td>
-                                    <td class="mushak-67-summary-val"></td>
+                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['value_with_vat']"/></td>
                                 </tr>
                                 <tr class="mushak-67-summary-row">
                                     <td colspan="4" class="mushak-67-summary-left"></td>
                                     <td class="mushak-67-summary-label">মূসকের পরিমাণ</td>
-                                    <td class="mushak-67-summary-val"></td>
+                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['vat_amount']"/></td>
                                 </tr>
                                 <tr class="mushak-67-summary-row">
                                     <td colspan="4" class="mushak-67-summary-left"></td>
                                     <td class="mushak-67-summary-label">সম্পূরক শুল্কের পরিমাণ</td>
-                                    <td class="mushak-67-summary-val"></td>
+                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['sd_amount']"/></td>
                                 </tr>
                                 <tr class="mushak-67-summary-row mushak-67-summary-last">
                                     <td colspan="4" class="mushak-67-summary-left"></td>
                                     <td class="mushak-67-summary-label">মোট কর <span class="mushak-67-sup">৩</span></td>
-                                    <td class="mushak-67-summary-val"></td>
+                                    <td class="mushak-67-summary-val"><span t-esc="'%.2f' % m67['totals']['total_tax']"/></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -412,7 +437,7 @@
                         <!-- Reason for Return -->
                         <div class="mushak-67-reason-section">
                             <div class="mushak-67-reason-label">ফেরতের কারণ</div>
-                            <div class="mushak-67-reason-box"></div>
+                            <div class="mushak-67-reason-box"><span t-esc="o.vat_adjustment_reason or o.ref or ''"/></div>
                         </div>
 
                         <!-- Signature -->

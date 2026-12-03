@@ -36,6 +36,7 @@
               <field name="vat_supply_type" readonly="state == 'posted'"/>
               <field name="vat_original_move_id" readonly="state == 'posted'"/>
               <field name="vat_adjustment_reason" readonly="state == 'posted'"/>
+              <field name="vat_vehicle_info" readonly="state == 'posted'"/>
               <field name="vat_supplier_document_number" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>
               <field name="vat_supplier_document_date" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>
               <field name="vat_supplier_document_file" filename="vat_supplier_document_filename" readonly="state == 'posted'" invisible="move_type not in ('in_invoice', 'in_refund')"/>

@@ -180,9 +180,16 @@
                                 border: 1px solid #000000 !important;
                                 background-color: #ffffff !important;
                                 height: 15px;
-                                padding: 2px 3px;
-                                font-size: 8pt;
+                                padding: 3px 3px;
+                                font-size: 7.8pt;
+                                line-height: 1.25;
+                                vertical-align: middle;
+                                word-wrap: break-word;
                             }
+                            .mushak-68-center { text-align: center; }
+                            .mushak-68-right { text-align: right; }
+                            .mushak-68-left { text-align: left; }
+                            .mushak-68-val { padding-left: 6px !important; }
                             .mushak-68-sup {
                                 font-size: 6pt;
                                 vertical-align: super;
@@ -222,7 +229,9 @@
                         <div class="mushak-68-banner">ডেবিট নোট</div>
                         <div class="mushak-68-rule">[বিধি ৪০ এর উপ-বিধি (১) এর দফা (ছ) দ্রষ্টব্য]</div>
 
-                        <!-- Upper Center-Right Document Metadata (Static Labels Only) -->
+                        <!-- Upper Center-Right Document Metadata -->
+                        <t t-set="issue_date" t-value="o.invoice_date or o.date"/>
+                        <t t-set="company_addr" t-value="o.vat_unit_id.address or o.company_id.vat_registered_address or o.company_id.partner_id.contact_address or ''"/>
                         <table class="mushak-68-borderless mushak-68-upper-meta">
                             <colgroup>
                                 <col style="width: 28%;"/>
@@ -232,21 +241,21 @@
                             <tr>
                                 <td>ডেবিট নোট নম্বর</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.vat_mushak_number or o.name or ''"/></td>
                             </tr>
                             <tr>
                                 <td>ইস্যুর তারিখ</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="issue_date.strftime('%d-%m-%Y') if issue_date else ''"/></td>
                             </tr>
                             <tr>
                                 <td>ইস্যুর সময়</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="context_timestamp(o.create_date).strftime('%I:%M %p') if o.create_date else ''"/></td>
                             </tr>
                         </table>
 
-                        <!-- Lower Left Party & Transport Metadata (Static Labels Only) -->
+                        <!-- Lower Left Party & Transport Metadata -->
                         <table class="mushak-68-borderless mushak-68-party-meta">
                             <colgroup>
                                 <col style="width: 20%;"/>
@@ -256,37 +265,37 @@
                             <tr>
                                 <td>নিবন্ধিত ব্যক্তির নাম</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.company_id.vat_legal_name or o.company_id.name or ''"/></td>
                             </tr>
                             <tr>
                                 <td>নিবন্ধিত ব্যক্তির বি আই এন</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.vat_unit_id.bin or o.company_id.vat_bin or ''"/></td>
                             </tr>
                             <tr>
                                 <td>নিবন্ধিত ব্যক্তির ঠিকানা</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="company_addr"/></td>
                             </tr>
                             <tr>
                                 <td>ক্রেতা বা গ্রহীতার নাম</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.partner_id.name or ''"/></td>
                             </tr>
                             <tr>
                                 <td>ক্রেতা বা গ্রহীতার বিআইএন</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.partner_id.vat_bin or o.partner_id.vat or ''"/></td>
                             </tr>
                             <tr>
                                 <td>ঠিকানা</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.partner_id.contact_address or ''"/></td>
                             </tr>
                             <tr>
                                 <td>যানবাহনের প্রকৃতি ও নম্বর</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.vat_vehicle_info or ''"/></td>
                             </tr>
                         </table>
 
@@ -337,20 +346,36 @@
                                     <th>(১১)</th>
                                 </tr>
                             </thead>
+                            <t t-set="m68" t-value="o._mushak_68_report_data()"/>
                             <tbody>
-                                <tr class="mushak-68-data-row">
-                                    <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                </tr>
-                                <tr class="mushak-68-data-row">
-                                    <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                </tr>
-                                <tr class="mushak-68-data-row">
-                                    <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                </tr>
+                                <t t-if="m68['rows']">
+                                    <tr class="mushak-68-data-row" t-foreach="m68['rows']" t-as="row">
+                                        <td class="mushak-68-center"><span t-esc="row['sl']"/></td>
+                                        <td class="mushak-68-center">
+                                            <t t-if="row['challan_no']"><span t-esc="row['challan_no']"/></t>
+                                            <t t-if="row['challan_no'] and row['challan_date']"><br/></t>
+                                            <t t-if="row['challan_date']"><span t-esc="row['challan_date']"/></t>
+                                        </td>
+                                        <td class="mushak-68-left"><span t-esc="row['reason']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['orig_total']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['orig_qty']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['orig_vat']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['orig_sd']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['adj_total']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['adj_qty']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['adj_vat']"/></td>
+                                        <td class="mushak-68-right"><span t-esc="'%.2f' % row['adj_sd']"/></td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <tr class="mushak-68-data-row">
+                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                    </tr>
+                                </t>
                             </tbody>
                         </table>
 
-                        <!-- Left-Aligned Signatory Block (Static Labels Only) -->
+                        <!-- Left-Aligned Signatory Block -->
                         <table class="mushak-68-borderless mushak-68-signature-table">
                             <colgroup>
                                 <col style="width: 17%;"/>
@@ -360,12 +385,12 @@
                             <tr>
                                 <td>দায়িত্বপ্রাপ্ত ব্যক্তির নাম</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.company_id.vat_authorised_person_name or ''"/></td>
                             </tr>
                             <tr>
                                 <td>পদবি</td>
                                 <td>:</td>
-                                <td></td>
+                                <td class="mushak-68-val"><span t-esc="o.company_id.vat_authorised_person_designation or ''"/></td>
                             </tr>
                             <tr>
                                 <td>স্বাক্ষর</td>

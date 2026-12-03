@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from .mushak_report import mushak_report_action
@@ -30,6 +32,7 @@ class AccountMove(models.Model):
     vat_vds_certificate_ids = fields.One2many('vat.vds.certificate', 'move_id', string='VDS Certificates')
     vat_original_move_id = fields.Many2one('account.move', string='Original Tax Invoice', ondelete='restrict')
     vat_adjustment_reason = fields.Text(string='VAT Adjustment / Cancellation Reason')
+    vat_vehicle_info = fields.Char(string='Vehicle Nature & No.')
     vat_cancellation_reason = fields.Text(string='Cancellation Request Reason', copy=False, tracking=True)
     vat_cancellation_state = fields.Selection([
         ('none', 'Not Requested'), ('requested', 'Requested'),
@@ -48,7 +51,7 @@ class AccountMove(models.Model):
     _vat_immutable_fields = {
         'name', 'move_type', 'partner_id', 'invoice_date', 'date', 'currency_id',
         'invoice_line_ids', 'vat_unit_id', 'vat_mushak_number', 'vat_document_type',
-        'vat_supply_type', 'vat_original_move_id', 'vat_adjustment_reason',
+        'vat_supply_type', 'vat_original_move_id', 'vat_adjustment_reason', 'vat_vehicle_info',
         'vat_vds_rate', 'vat_vds_reverse_charge', 'vat_input_credit_status',
         'vat_export_reference', 'vat_import_bill_of_entry', 'vat_import_bill_date',
         'vat_reverse_charge_rate', 'vat_reverse_charge_payment_id', 'state',
@@ -357,6 +360,114 @@ class AccountMove(models.Model):
                 'total_inclusive': round_amount(total_inclusive),
             },
         }
+
+    def _mushak_line_vat_amounts(self, line, round_amount):
+        """Return positive quantity, base, SD, VAT, and tax-inclusive total for one invoice line."""
+        qty = abs(line.quantity or 0.0)
+        base_amount = abs(line.price_subtotal or 0.0)
+        comp_vat, comp_sd = line._vat_tax_components()
+        sd_amount = round_amount(abs(comp_sd or 0.0))
+        if line.tax_ids:
+            if comp_vat or comp_sd:
+                vat_amount = round_amount(abs(comp_vat or 0.0))
+            else:
+                # Standard Odoo taxes not mapped via vat.tax.rule
+                vat_amount = round_amount(abs((line.price_total or 0.0) - (line.price_subtotal or 0.0)))
+        else:
+            hs_code = line.product_id.product_tmpl_id.hs_code_id
+            vat_rate = hs_code.vat if hs_code and hs_code.vat > 0 else 0.0
+            vat_amount = round_amount((base_amount + sd_amount) * vat_rate) if vat_rate else 0.0
+        total_line = round_amount(base_amount + sd_amount + vat_amount)
+        return {
+            'qty': qty,
+            'base_amount': base_amount,
+            'sd_amount': sd_amount,
+            'vat_amount': vat_amount,
+            'total_inclusive': total_line,
+        }
+
+    def _mushak_67_report_data(self):
+        """Build Mushak 6.7 (Credit Note) rows and summary totals with positive values."""
+        self.ensure_one()
+        currency = self.currency_id or self.company_id.currency_id
+        round_amount = currency.round if currency else (lambda amount: round(amount, 2))
+        rows = []
+        total_vat = total_sd = total_inclusive = 0.0
+        product_lines = self.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product'
+        )
+        for index, line in enumerate(product_lines, start=1):
+            vals = self._mushak_line_vat_amounts(line, round_amount)
+            qty = vals['qty']
+            unit_price_incl = round_amount(vals['total_inclusive'] / qty) if qty else 0.0
+            rows.append({
+                'sl': index,
+                'description': line.product_id.display_name or line.name or '',
+                'uom': line.product_uom_id.name or '',
+                'quantity': qty,
+                'unit_price_inclusive': unit_price_incl,
+                'total_inclusive': vals['total_inclusive'],
+                'vat_amount': vals['vat_amount'],
+                'sd_amount': vals['sd_amount'],
+            })
+            total_vat += vals['vat_amount']
+            total_sd += vals['sd_amount']
+            total_inclusive += vals['total_inclusive']
+        total_vat = round_amount(total_vat)
+        total_sd = round_amount(total_sd)
+        total_inclusive = round_amount(total_inclusive)
+        return {
+            'rows': rows,
+            'totals': {
+                'total_price': total_inclusive,
+                'deduction': 0.0,
+                'value_with_vat': total_inclusive,
+                'vat_amount': total_vat,
+                'sd_amount': total_sd,
+                'total_tax': round_amount(total_vat + total_sd),
+            },
+        }
+
+    def _mushak_68_report_data(self):
+        """Build Mushak 6.8 (Debit Note) rows comparing original purchase bill vs debit note."""
+        self.ensure_one()
+        currency = self.currency_id or self.company_id.currency_id
+        round_amount = currency.round if currency else (lambda amount: round(amount, 2))
+        orig_move = self.vat_original_move_id or self.reversed_entry_id
+        doc_src = orig_move or self
+        challan_no = doc_src.vat_supplier_document_number or doc_src.vat_mushak_number or doc_src.name or ''
+        challan_date = doc_src.vat_supplier_document_date or doc_src.invoice_date or doc_src.date
+        challan_date_str = challan_date.strftime('%d-%m-%Y') if challan_date else ''
+        reason = self.vat_adjustment_reason or self.ref or ''
+
+        orig_by_product = defaultdict(list)
+        if orig_move:
+            for orig_line in orig_move.invoice_line_ids.filtered(lambda l: l.display_type == 'product'):
+                orig_by_product[orig_line.product_id.id or False].append(
+                    self._mushak_line_vat_amounts(orig_line, round_amount)
+                )
+
+        rows = []
+        product_lines = self.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        for index, line in enumerate(product_lines, start=1):
+            curr = self._mushak_line_vat_amounts(line, round_amount)
+            key = line.product_id.id or False
+            orig = orig_by_product[key].pop(0) if orig_by_product.get(key) else None
+            rows.append({
+                'sl': index,
+                'challan_no': challan_no,
+                'challan_date': challan_date_str,
+                'reason': reason,
+                'orig_total': orig['total_inclusive'] if orig else 0.0,
+                'orig_qty': orig['qty'] if orig else 0.0,
+                'orig_vat': orig['vat_amount'] if orig else 0.0,
+                'orig_sd': orig['sd_amount'] if orig else 0.0,
+                'adj_total': curr['total_inclusive'],
+                'adj_qty': curr['qty'],
+                'adj_vat': curr['vat_amount'],
+                'adj_sd': curr['sd_amount'],
+            })
+        return {'rows': rows}
 
     def write(self, vals):
         if ({'vat_mushak_number', 'vat_qr_payload'} & set(vals)
