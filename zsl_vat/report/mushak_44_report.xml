@@ -1,13 +1,449 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-  <!-- Mushak 4.4 work queue: damage and destruction cases only. -->
-  <record id="action_mushak_44_damage_destruction" model="ir.actions.act_window">
-    <field name="name">Mushak 4.4 — Damage / Destruction</field>
-    <field name="res_model">vat.stock.adjustment</field>
-    <field name="view_mode">list,form</field>
-    <field name="domain">[('adjustment_type', 'in', ['damage', 'destruction'])]</field>
-    <field name="context">{'default_adjustment_type': 'damage'}</field>
-  </record>
-  <record id="action_report_mushak_44" model="ir.actions.report"><field name="name">Mushak 4.4 — Damage / Destruction</field><field name="model">vat.stock.adjustment</field><field name="report_type">qweb-pdf</field><field name="report_name">zsl_vat.report_mushak_44</field><field name="report_file">zsl_vat.report_mushak_44</field><field name="binding_model_id" ref="model_vat_stock_adjustment"/><field name="binding_type">report</field></record>
-  <template id="report_mushak_44"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-set="form_code" t-value="'Mushak 4.4'"/><t t-set="form_title" t-value="'Damage / Destruction Declaration'"/><t t-call="zsl_vat.mushak_qweb_layout"><div class="zsl-mushak-section"><h4>Stock damage or destruction details</h4><table class="zsl-mushak-table"><tr><td class="zsl-mushak-label">Reference / date</td><td><span t-field="o.name"/> / <span t-field="o.adjustment_date"/></td><td class="zsl-mushak-label">VAT unit</td><td><span t-field="o.unit_id"/></td></tr><tr><td class="zsl-mushak-label">Nature</td><td><span t-field="o.adjustment_type"/></td><td class="zsl-mushak-label">Approval status</td><td><span t-field="o.state"/></td></tr><tr><td class="zsl-mushak-label">Product / quantity</td><td><span t-field="o.product_id"/> / <span t-field="o.quantity"/></td><td class="zsl-mushak-label">Input VAT reversal</td><td><span t-field="o.input_vat_reversal"/></td></tr><tr><td class="zsl-mushak-label">Reason and evidence</td><td colspan="3"><span t-field="o.reason"/></td></tr></table></div></t></t></t></template>
+
+    <record id="paperformat_mushak_44_portrait" model="report.paperformat">
+        <field name="name">Mushak 4.4 Portrait</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- Mushak 4.4 work queue: damage and destruction cases only. -->
+    <record id="action_mushak_44_damage_destruction" model="ir.actions.act_window">
+        <field name="name">Mushak 4.4 — Damage / Destruction</field>
+        <field name="res_model">vat.stock.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('adjustment_type', 'in', ['damage', 'destruction'])]</field>
+        <field name="context">{'default_adjustment_type': 'damage'}</field>
+    </record>
+
+    <record id="action_report_mushak_44" model="ir.actions.report">
+        <field name="name">Mushak 4.4 — Damage / Destruction</field>
+        <field name="model">vat.stock.adjustment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">zsl_vat.report_mushak_44</field>
+        <field name="report_file">zsl_vat.report_mushak_44</field>
+        <field name="binding_model_id" ref="model_vat_stock_adjustment"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_mushak_44_portrait"/>
+    </record>
+
+    <template id="report_mushak_44">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <div class="page mushak-44-page">
+                        <style type="text/css">
+                            * {
+                                box-sizing: border-box;
+                            }
+                            @page {
+                                size: A4 portrait;
+                                margin: 12mm 10mm;
+                            }
+                            body {
+                                margin: 0;
+                                padding: 0;
+                            }
+                            .mushak-44-page {
+                                font-family: 'Noto Sans Bengali', 'Nikosh', 'FreeSans', Arial, sans-serif !important;
+                                color: #000000;
+                                background-color: #ffffff;
+                                width: 100%;
+                                font-size: 8.5pt;
+                                line-height: 1.35;
+                            }
+                            .mushak-44-header {
+                                position: relative;
+                                width: 100%;
+                                text-align: center;
+                                min-height: 92px;
+                                padding-top: 2px;
+                                margin-bottom: 16px;
+                            }
+                            .mushak-44-emblem {
+                                position: absolute;
+                                left: 32px;
+                                top: 2px;
+                                width: 52px;
+                                height: 52px;
+                            }
+                            .mushak-44-badge {
+                                position: absolute;
+                                right: 0px;
+                                top: 6px;
+                                border: 1.5px solid #000000;
+                                padding: 4px 18px;
+                                font-size: 9.5pt;
+                                font-weight: bold;
+                                background-color: #ffffff;
+                                line-height: 1.3;
+                            }
+                            .mushak-44-gov-title {
+                                font-size: 11pt;
+                                font-weight: bold;
+                                line-height: 1.3;
+                            }
+                            .mushak-44-nbr-title {
+                                font-size: 11pt;
+                                font-weight: bold;
+                                line-height: 1.3;
+                                margin-top: 1px;
+                            }
+                            .mushak-44-city-title {
+                                font-size: 10pt;
+                                font-weight: bold;
+                                text-decoration: underline;
+                                line-height: 1.3;
+                                margin-top: 1px;
+                            }
+                            .mushak-44-doc-title {
+                                font-size: 9pt;
+                                font-weight: bold;
+                                line-height: 1.35;
+                                margin-top: 6px;
+                            }
+                            .mushak-44-doc-rule {
+                                font-size: 8.2pt;
+                                font-weight: normal;
+                                line-height: 1.35;
+                                margin-top: 2px;
+                            }
+                            .mushak-44-borderless,
+                            .mushak-44-borderless tbody,
+                            .mushak-44-borderless tr,
+                            .mushak-44-borderless td {
+                                border: 0 !important;
+                                border-width: 0 !important;
+                                border-style: none !important;
+                                border-color: transparent !important;
+                                background-color: #ffffff !important;
+                            }
+                            .mushak-44-meta-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                border: 1px solid #000000 !important;
+                                background-color: #ffffff !important;
+                                margin-bottom: 20px;
+                            }
+                            .mushak-44-meta-table td {
+                                border: 1px solid #000000 !important;
+                                background-color: #ffffff !important;
+                                padding: 3px 5px;
+                                font-size: 8.2pt;
+                                line-height: 1.35;
+                                vertical-align: middle;
+                            }
+                            .mushak-44-meta-label {
+                                text-align: right;
+                            }
+                            .mushak-44-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                border: 1px solid #000000 !important;
+                                background-color: #ffffff !important;
+                            }
+                            .mushak-44-table thead,
+                            .mushak-44-table tbody,
+                            .mushak-44-table tr {
+                                border: 0 !important;
+                            }
+                            .mushak-44-table th {
+                                border: 1px solid #000000 !important;
+                                background-color: #ffffff !important;
+                                color: #000000;
+                                font-size: 8pt;
+                                font-weight: normal;
+                                text-align: center;
+                                vertical-align: middle;
+                                padding: 4px 3px;
+                                line-height: 1.25;
+                                word-wrap: break-word;
+                            }
+                            .mushak-44-table tr.mushak-44-colnum-row th {
+                                padding: 3px 2px;
+                                font-size: 8.2pt;
+                                font-weight: normal;
+                            }
+                            .mushak-44-table tr.mushak-44-data-row td {
+                                border: 1px solid #000000 !important;
+                                background-color: #ffffff !important;
+                                height: 32px;
+                                padding: 3px 4px;
+                                font-size: 8pt;
+                            }
+                            .mushak-44-declaration {
+                                width: 100%;
+                                margin-top: 14px;
+                                font-size: 8.2pt;
+                                text-align: left;
+                            }
+                            .mushak-44-sign-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                margin-top: 22px;
+                            }
+                            .mushak-44-sign-table td {
+                                padding: 0;
+                                vertical-align: top;
+                                font-size: 8.5pt;
+                                line-height: 1.95;
+                            }
+                            .mushak-44-overleaf-wrap {
+                                width: 100%;
+                                text-align: center;
+                                margin-top: 22px;
+                            }
+                            .mushak-44-overleaf-box {
+                                display: inline-block;
+                                border: 1.5px solid #000000;
+                                padding: 3px 16px;
+                                font-size: 8.8pt;
+                                font-weight: bold;
+                                background-color: #ffffff;
+                            }
+                            .mushak-44-page-2 {
+                                page-break-before: always;
+                                width: 100%;
+                                padding-top: 4px;
+                            }
+                            .mushak-44-box {
+                                width: 100%;
+                                border: 1px solid #000000;
+                                background-color: #ffffff;
+                                padding: 10px 14px 14px 14px;
+                            }
+                            .mushak-44-box-top {
+                                margin-bottom: 24px;
+                            }
+                            .mushak-44-box-heading {
+                                width: 100%;
+                                text-align: center;
+                                font-size: 9.8pt;
+                                font-weight: bold;
+                                margin-bottom: 12px;
+                                line-height: 1.35;
+                            }
+                            .mushak-44-inst-item {
+                                font-size: 8pt;
+                                line-height: 1.45;
+                                margin-bottom: 8px;
+                                text-align: left;
+                            }
+                            .mushak-44-inst-item:last-child {
+                                margin-bottom: 2px;
+                            }
+                            .mushak-44-dept-item {
+                                font-size: 8pt;
+                                line-height: 1.65;
+                                margin-bottom: 10px;
+                                text-align: left;
+                            }
+                            .mushak-44-dotted-line {
+                                width: 100%;
+                                height: 22px;
+                                border-bottom: 1px dotted #000000;
+                            }
+                            .mushak-44-dept-footer {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                margin-top: 30px;
+                            }
+                            .mushak-44-dept-footer td {
+                                padding: 0;
+                                vertical-align: bottom;
+                                font-size: 8.2pt;
+                                line-height: 1.5;
+                            }
+                            .mushak-44-dept-sig-rule {
+                                width: 100%;
+                                border-top: 1px solid #000000;
+                                padding-top: 3px;
+                                text-align: center;
+                                font-size: 8.2pt;
+                            }
+                        </style>
+
+                        <!-- PAGE 1 -->
+                        <div class="mushak-44-page-1">
+                            <!-- Header with Color Emblem, Center Titles, and মূসক ৪.৪ Box -->
+                            <div class="mushak-44-header">
+                                <img class="mushak-44-emblem" src="data:image/jpeg;base64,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" alt="BD Emblem"/>
+                                <div class="mushak-44-gov-title">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
+                                <div class="mushak-44-nbr-title">জাতীয় রাজস্ব বোর্ড</div>
+                                <div class="mushak-44-city-title">ঢাকা।</div>
+                                <div class="mushak-44-doc-title">অব্যবহৃত বা ব্যবহার অনুপযোগী উপকরণ নিষ্পত্তির আবেদনপত্র</div>
+                                <div class="mushak-44-doc-rule">[বিধি ২৪ক এর উপ-বিধি (১) দ্রষ্টব্য]</div>
+                                <div class="mushak-44-badge">মূসক ৪.৪</div>
+                            </div>
+
+                            <!-- 2x4 Bordered Metadata Table -->
+                            <table class="mushak-44-meta-table">
+                                <colgroup>
+                                    <col style="width: 24%;"/>
+                                    <col style="width: 28%;"/>
+                                    <col style="width: 19%;"/>
+                                    <col style="width: 29%;"/>
+                                </colgroup>
+                                <tr>
+                                    <td class="mushak-44-meta-label">নিবন্ধিত/তালিকাভুক্ত ব্যক্তির নাম :</td>
+                                    <td></td>
+                                    <td class="mushak-44-meta-label">বিআইএন :</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="mushak-44-meta-label">ঠিকানা :</td>
+                                    <td></td>
+                                    <td class="mushak-44-meta-label">পণ্যের এইচ.এস. কোড :</td>
+                                    <td></td>
+                                </tr>
+                            </table>
+
+                            <!-- 9-Column Particulars Table -->
+                            <table class="mushak-44-table">
+                                <colgroup>
+                                    <col style="width: 6%;"/>
+                                    <col style="width: 15%;"/>
+                                    <col style="width: 12.5%;"/>
+                                    <col style="width: 12%;"/>
+                                    <col style="width: 13.5%;"/>
+                                    <col style="width: 9%;"/>
+                                    <col style="width: 10.5%;"/>
+                                    <col style="width: 10%;"/>
+                                    <col style="width: 11.5%;"/>
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>ক্রমিক<br/>সংখ্যা</th>
+                                        <th>উপকরণের নাম</th>
+                                        <th>ক্রয় চালানপত্রের<br/>ক্রমিক সংখ্যা</th>
+                                        <th>ক্রয় পুস্তকের ক্রমিক<br/>সংখ্যা</th>
+                                        <th>অব্যবহৃত বা<br/>ব্যবহার অনুপযোগী<br/>উপকরণের<br/>পরিমাণ</th>
+                                        <th>মূল্য</th>
+                                        <th>প্রদত্ত মূল্য<br/>সংযোজন কর</th>
+                                        <th>প্রস্তাবিত মূল্য</th>
+                                        <th>অনুপযোগিতার<br/>কারণ</th>
+                                    </tr>
+                                    <tr class="mushak-44-colnum-row">
+                                        <th>১</th>
+                                        <th>২</th>
+                                        <th>৩</th>
+                                        <th>৪</th>
+                                        <th>৫</th>
+                                        <th>৬</th>
+                                        <th>৭</th>
+                                        <th>৮</th>
+                                        <th>৯</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="mushak-44-data-row">
+                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Declaration -->
+                            <div class="mushak-44-declaration">আমি ঘোষণা করিতেছি যে, এই আবেদনে প্রদত্ত সকল তথ্য সত্য ও সঠিক।</div>
+
+                            <!-- Date & Signatory Block -->
+                            <table class="mushak-44-borderless mushak-44-sign-table">
+                                <colgroup>
+                                    <col style="width: 44%;"/>
+                                    <col style="width: 56%;"/>
+                                </colgroup>
+                                <tr>
+                                    <td>তারিখ :</td>
+                                    <td>
+                                        <div>প্রতিষ্ঠান কর্তৃপক্ষের দায়িত্বপ্রাপ্ত ব্যক্তির নাম :</div>
+                                        <div>পদবি :</div>
+                                        <div>স্বাক্ষর :</div>
+                                        <div>সিল :</div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Overleaf Box -->
+                            <div class="mushak-44-overleaf-wrap">
+                                <div class="mushak-44-overleaf-box">অপর পৃষ্ঠা দ্রষ্টব্য</div>
+                            </div>
+                        </div>
+
+                        <!-- PAGE 2 -->
+                        <div class="mushak-44-page-2">
+                            <!-- Top Box: Instructions for Applicant -->
+                            <div class="mushak-44-box mushak-44-box-top">
+                                <div class="mushak-44-box-heading">আবেদনকারীর জন্য নির্দেশাবলি</div>
+                                <div class="mushak-44-inst-item">
+                                    ১। উপকরণের নাম (কলাম ২) উহার ক্রয় সংশ্লিষ্ট চালানপত্রের ভিত্তিতে হইতে হইবে এবং কলাম (৩) এ যে চালানপত্রের ভিত্তিতে উপকরণের ক্রয় সমাধা হইয়াছে সেই চালানপত্রের সংখ্যা এবং কলাম (৪) এ ক্রয় পুস্তকের সংশ্লিষ্ট ক্রমিক নম্বরও উল্লেখ করিতে হইবে।
+                                </div>
+                                <div class="mushak-44-inst-item">
+                                    ২। কলাম (৫) এ অব্যবহৃত বা ব্যবহার অনুপযোগী উপকরণের পরিমাণ (এককসহ) উক্ত পরিমাণ উপকরণের মূল্য (এককপ্রতি) চালানপত্রের ভিত্তিতে কলাম (৬) এ সঠিকভাবে লিখিতে হইবে। প্রস্তাবিত মূল্যও কলাম (৮) এ উক্তরূপ উপকরণ (প্রতি একক) যে মূল্যে সরবরাহ হওয়া সম্ভব (অনুপযোগী হইবার কারণে) তা লিখিতে হইবে।
+                                </div>
+                                <div class="mushak-44-inst-item">
+                                    ৩। উপকরণের উপর প্রদত্ত মূল্য সংযোজন কর চালানপত্রের ভিত্তিতে কলাম (৭) এ লিখিতে হইবে।
+                                </div>
+                                <div class="mushak-44-inst-item">
+                                    ৪। যে কারণে উপকরণ ব্যবহারের অনুপযোগী হইয়াছে তা সংক্ষেপে ও সঠিকভাবে কলাম (৯) এ লিপিবদ্ধ করিতে হইবে।
+                                </div>
+                            </div>
+
+                            <!-- Bottom Box: To be filled by Departmental Office -->
+                            <div class="mushak-44-box">
+                                <div class="mushak-44-box-heading">(বিভাগীয় দপ্তর পূরণ করিবে)</div>
+                                <div class="mushak-44-dept-item">
+                                    ১। উপকরণসমূহ উল্লিখিত মূল্যে বিক্রয়ের অনুমতি ধ্বংস করিবার নির্দেশ প্রদান করা হইল।
+                                </div>
+                                <div class="mushak-44-dept-item">
+                                    ২। ক্ষতিগ্রস্ত উপকরণ ............................................................................... টাকায় বিক্রয়যোগ্য বলিয়া নির্ণীত হওয়ায় বিক্রয়মূল্য ও প্রকৃত মূল্যের অনুপাতে<br/>
+                                    .................................................................... টাকা .................................................................... মাসের দাখিলপত্রে বৃদ্ধিকারী সমন্বয়ের নির্দেশ প্রদান করা হইল।
+                                </div>
+                                <div class="mushak-44-dept-item">
+                                    ৩। উপকরণ সম্পূর্ণরূপে ধ্বংসপ্রাপ্ত বলিয়া গণ্য হওয়ায় .......................................................................................................................................................... টাকা।
+                                </div>
+                                <div class="mushak-44-dept-item">
+                                    ৪। আংশিকভাবে ধ্বংসযোগ্য বিধায় ধ্বংসযোগ্য উপকরণের পরিমাণ ................................................................................................................................. টাকা।<br/>
+                                    ধ্বংসের সময়ে উপস্থিত কর্মকর্তার নাম .............................................................................................................................................................................
+                                </div>
+                                <div class="mushak-44-dept-item" style="margin-bottom: 2px;">
+                                    ৫। আপনার আবেদন নিম্নোক্ত কারণে বাতিল করা হইল :
+                                </div>
+                                <div class="mushak-44-dotted-line"></div>
+                                <div class="mushak-44-dotted-line"></div>
+                                <div class="mushak-44-dotted-line"></div>
+
+                                <table class="mushak-44-borderless mushak-44-dept-footer">
+                                    <colgroup>
+                                        <col style="width: 74%;"/>
+                                        <col style="width: 26%;"/>
+                                    </colgroup>
+                                    <tr>
+                                        <td style="padding-bottom: 16px;">তারিখ :</td>
+                                        <td>
+                                            <div class="mushak-44-dept-sig-rule">বিভাগীয় কর্মকর্তার স্বাক্ষর</div>
+                                            <div>নাম:</div>
+                                            <div>সিল:</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
 </odoo>
