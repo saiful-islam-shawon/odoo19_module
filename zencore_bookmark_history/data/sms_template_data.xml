@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+
+    <!-- ── Bookmark History SMS Templates ──────────────────────────────────── -->
+    <!-- These templates live in zencore_bookmark_history so that
+         model_zc_bookmark_history is guaranteed to exist at load time.       -->
+
+    <record id="template_bookmark_promotional" model="amarsoft.sms.template">
+        <field name="name">Bookmark — Promotional Book Notification</field>
+        <field name="model_id" ref="zencore_bookmark_history.model_zc_bookmark_history"/>
+        <field name="body">Dear ${object.recipient_name_id.name}, your promotional book order has been confirmed on ${object.date}. Books: ${object.product_ids}. Total Qty: ${object.total_qty}. Regards, Systech Publication.</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="template_bookmark_order_confirmed" model="amarsoft.sms.template">
+        <field name="name">Bookmark — Order Confirmed</field>
+        <field name="model_id" ref="zencore_bookmark_history.model_zc_bookmark_history"/>
+        <field name="body">Dear ${object.recipient_name_id.name}, your book order dated ${object.date} (Books: ${object.product_ids}, Qty: ${object.total_qty}) has been validated. Thank you! — Systech Publication.</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="template_bookmark_delivery_reminder" model="amarsoft.sms.template">
+        <field name="name">Bookmark — Delivery Reminder</field>
+        <field name="model_id" ref="zencore_bookmark_history.model_zc_bookmark_history"/>
+        <field name="body">Dear ${object.recipient_name_id.name}, please be ready to receive your book delivery on ${object.date}. Contact your sales representative for details. — Systech Publication.</field>
+        <field name="active">True</field>
+    </record>
+
+</odoo>

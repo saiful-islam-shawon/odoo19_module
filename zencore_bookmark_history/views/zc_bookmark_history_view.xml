@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- SEARCH VIEW -->
+        <record id="zc_bookmark_history_view_search" model="ir.ui.view">
+            <field name="name">zc.bookmark.history.view.search</field>
+            <field name="model">zc.bookmark.history</field>
+            <field name="arch" type="xml">
+                <search string="Search">
+
+                    <field name="date"        string="Filter by Date" />
+                    <field name="state_id"    string="Filter by Division" />
+                    <field name="district_id" string="Filter by District" />
+                    <field name="thana_id"    string="Filter by Thana" />
+
+                    <filter string="Create Date" name="filter_create_date" date="create_date" />
+
+                    <!-- Promotional filters (Image 4 dropdown labels) -->
+                    <separator/>
+                    <filter string="Promotional Book"
+                            name="filter_promotional"
+                            domain="[('is_promotional', '=', True)]" />
+                    <filter string="Non-Promotional"
+                            name="filter_non_promotional"
+                            domain="[('is_promotional', '=', False)]" />
+
+                    <!-- Group by -->
+                    <separator/>
+                    <filter string="Division"     name="group_by_division"
+                            context="{'group_by': 'state_id'}" />
+                    <filter string="District"     name="group_by_district_id"
+                            context="{'group_by': 'district_id'}" />
+                    <filter string="Thana"        name="group_by_thana"
+                            context="{'group_by': 'thana_id'}" />
+                    <filter string="School and Teacher" name="group_by_school" 
+                            context="{'group_by': 'recipient_name_id'}"/>
+
+                    <filter string="Sales Person" name="group_by_sales_person"
+                            context="{'group_by': 'sales_person'}" />
+                    <filter string="Books"        name="group_by_product_ids"
+                            context="{'group_by': 'product_ids'}" />
+
+                </search>
+            </field>
+        </record>
+
+        <!-- LIST VIEW -->
+        <record id="zc_bookmark_history_view_list" model="ir.ui.view">
+            <field name="name">zc.bookmark.history.view.list</field>
+            <field name="model">zc.bookmark.history</field>
+            <field name="arch" type="xml">
+                <list string="Bookmark History">
+                    <field name="date"              width="120px"/>
+                    <field name="recipient_name_id" width="200px"/>
+                    <field name="product_ids"       width="200px"/>
+                    <field name="total_amount"      width="120px"/>
+                    <field name="total_qty"         width="100px"/>
+                    <field name="is_promotional"    widget="boolean" string="Promotional?" width="100px"/>
+                    <field name="status"            widget="badge"
+                           decoration-success="status == 'validated'"
+                           decoration-warning="status == 'confirmed'"
+                           decoration-danger="status == 'cancelled'" />
+                </list>
+            </field>
+        </record>
+
+        <!-- FORM VIEW -->
+        <record id="zc_bookmark_history_view_form" model="ir.ui.view">
+            <field name="name">zc.bookmark.history.view.form</field>
+            <field name="model">zc.bookmark.history</field>
+            <field name="arch" type="xml">
+                <form string="Books">
+
+                    <header>
+                        <button name="action_draft"     string="Draft"     type="object"
+                                class="btn-primary"
+                                invisible="status == 'validated' or status == 'cancelled' or status == 'confirmed'" />
+                        <button name="action_confirm"   string="Confirm"   type="object"
+                                class="btn-primary"
+                                invisible="status == 'validated' or status == 'cancelled' or status == 'confirmed'" />
+                        <button name="action_validated" string="Validated" type="object"
+                                class="btn-primary"
+                                invisible="status != 'confirmed'" />
+                        <button name="action_cancel"    string="Cancel"    type="object"
+                                class="btn-primary"
+                                invisible="status != 'confirmed'" />
+                        <button name="action_reset"     string="Reset"     type="object"
+                                class="btn-primary"
+                                invisible="status != 'cancelled'" />
+
+                        <field name="status" widget="statusbar"
+                               statusbar_visible="draft,confirmed,validated" />
+                    </header>
+
+                    <sheet>
+                        <!-- SMS Smart Button -->
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_sms_history"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-commenting">
+                                <field name="sms_count" widget="statinfo" string="SMS" />
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <!-- Editable when not validated -->
+                                <field name="recipient_name_id" invisible="status == 'validated'"/>
+                                <!-- Readonly with no_open when validated -->
+                                <field name="recipient_name_id" invisible="status != 'validated'" readonly="True" options="{'no_open': True}"/>
+                                <field name="district_id" readonly="status == 'validated'" options="{'no_open': True}"/>
+                                <field name="date" readonly="status == 'validated'"/>
+                                <field name="is_promotional" widget="boolean_toggle" readonly="status == 'validated'"/>
+                            </group>
+                            <group>
+                                <field name="state_id" readonly="status == 'validated'" options="{'no_open': True}"/>
+                                <field name="thana_id" readonly="status == 'validated'" options="{'no_open': True}"/>
+                                <field name="sales_person" readonly="status == 'validated'" options="{'no_open': True}"/>
+                                <field name="remark" readonly="status == 'validated'"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page name="book_page" string="Books">
+                                <field name="book_line_ids">
+                                    <list editable="bottom">
+                                        <field name="product_id"  width="200" readonly="parent.status == 'validated'" options="{'no_open': True}"/>
+                                        <field name="amount"      width="100" readonly="parent.status == 'validated'"/>
+                                        <field name="qty"         width="80"  readonly="parent.status == 'validated'"/>
+                                        <field name="per_unit_id" width="80"  readonly="parent.status == 'validated'" options="{'no_open': True}"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+
+                    <chatter />
+                </form>
+            </field>
+        </record>
+
+        <!-- WINDOW ACTION -->
+        <record id="zc_bookmark_history_view_action" model="ir.actions.act_window">
+            <field name="name">Bookmark History</field>
+            <field name="res_model">zc.bookmark.history</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first record.
+                </p>
+            </field>
+        </record>
+
+        <!-- BULK VALIDATE server action (appears in Actions menu on list) -->
+        <record id="action_bookmark_bulk_validate" model="ir.actions.server">
+            <field name="name">Validate</field>
+            <field name="model_id" ref="model_zc_bookmark_history"/>
+            <field name="binding_model_id" ref="model_zc_bookmark_history"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">
+action = records.action_bulk_validated()
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem id="bookmark_history_menu_root" name="Bookmark History">
+        <menuitem id="books_menu" name="Books">
+            <menuitem id="book_menu" action="zc_bookmark_history_view_action" />
+        </menuitem>
+    </menuitem>
+
+</odoo>
